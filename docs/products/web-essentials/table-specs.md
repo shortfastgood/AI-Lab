@@ -1,235 +1,229 @@
 ---
 type: Product Specification
 title: Responsive Table Specifications
-description: Requirements for static, table-specific Container Query profiles and AI-assisted authoring.
+description: Shared requirements for configurable table variants with static profiles and local generated assets.
 status: draft
 ---
 # Responsive Table Specifications
 
-These specifications define the initial behavior of a statically responsive table that conforms to the [proposed architecture](table-architecture.md). The terms `MUST`, `SHOULD`, and `MAY` describe mandatory, recommended, and optional requirements.
+These specifications define the shared behavior of statically responsive table variants. Each application can contain several tables, and each table can declare different fields and interaction choices.
+
+The architecture and these specifications describe common rules and supported variants. Instance-specific design values and application instructions belong in:
+
+```text
+<table-name>-table.json
+<table-name>-instructions.md
+```
+
+## File and variant boundaries
+
+* [Responsive Table Architecture](table-architecture.md) and this document `MUST` contain shared concepts, variants, and requirements rather than one binding table design.
+* One application `MAY` contain multiple responsive table variants.
+* Every concrete table `MUST` have one `<table-name>-table.json` design configuration.
+* Every concrete table `MUST` have one `<table-name>-instructions.md` file that explains how to apply its configuration.
+* A table's design configuration `MUST NOT` be mixed into the shared architecture or shared specifications.
+* Table-specific prompt text `MUST` be placed in `<table-name>-instructions.md`, not in the shared specifications.
+* The tracks table `MUST` use [tracks-table.json](tracks-table.json) and [tracks-instructions.md](tracks-instructions.md).
 
 ## Design model
 
-* The responsive unit `MUST` be a table instance, not an application-wide generic table rule.
+* A responsive unit `MUST` be one named table instance.
 * A table instance `MUST` declare a finite profile count `N`.
-* The first-draft baseline `MUST` use three profiles unless the table definition documents an approved alternative count.
-* A profile `MUST` define an exact container-width interval, visible columns, hidden columns, the `Actions` column state, and table-specific column treatment.
-* The table host `MUST` be the measured Container Query container.
-* The profile width `MUST` refer to the table container's inline size, not to a physical device category or global viewport.
-* The profile ranges `MUST` be ordered, non-overlapping, and complete for all expected table-container widths.
-* The first profile `MUST` cover all expected widths below the first threshold.
+* The configuration `MAY` use the three-profile baseline or another reviewed profile count.
+* The three-profile baseline `MAY` use Compact, Medium, and Wide with boundaries of `40rem` and `72rem`.
+* A profile `MUST` define an exact table-container width interval and visible-column list.
+* The profile ranges `MUST` be ordered, non-overlapping, and complete for all expected container widths.
+* The first profile `MUST` cover expected widths below the first upper boundary.
 * The final profile `MUST` have no upper bound.
 * Profile thresholds `SHOULD` use `rem`.
+* Profile widths `MUST` refer to the table container's inline size, not to a physical device category or global viewport.
+* Multiple table instances `MUST` use unique root, table, and container names.
 
-## Draft baseline profiles
+## Configuration contract
 
-The default three-profile model is:
+The table design configuration `MUST` be named `<table-name>-table.json` and `MUST` contain a JSON object at its root.
 
-| Profile | Width interval |
-| --- | --- |
-| Compact | `0rem <= w < 40rem` |
-| Medium | `40rem <= w < 72rem` |
-| Wide | `72rem <= w` |
+The root `MUST` contain:
 
-A table-specific definition `MAY` replace these widths before implementation. It `MUST` explain why the replacement widths are derived from the target page shells and field dimensions.
+* `schemaVersion`;
+* `name`;
+* `recordIdField`;
+* `columns`;
+* `profiles`.
+
+The configuration `SHOULD` declare:
+
+* `artifacts`;
+* `filters`;
+* `actions`;
+* `details`;
+* `paging`;
+* `formatting`;
+* runtime data delivery and provenance;
+* representative records;
+* unresolved assumptions.
+
+A schema extension `MAY` add documented fields for a specific variant. Added fields `MUST` have a defined authoring or runtime meaning in the paired instructions.
+
+Each `columns` entry `MUST` contain:
+
+* `field`;
+* `label`;
+* `type`.
+
+Column entries `MAY` contain a CSS class, width policy, text behavior, formatter, filter, visibility override, or other reviewed treatment.
+
+Each `profiles` entry `MUST` contain:
+
+* `name`;
+* `minWidth`;
+* `visibleColumns`;
+* an exclusive `maxWidth` or an explicitly final unbounded state.
+
+Every configured column `MUST` appear in at least one profile. The configuration order `MUST` define logical column order. The first identifier `MAY` be the first column, but the declared `recordIdField` remains authoritative.
+
+The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret the design configuration at runtime. A configuration change `MUST` require regeneration and revalidation.
 
 ## Static responsive behavior
 
-* Responsive column visibility `MUST` be implemented with Container Queries.
-* A table `MUST` use a named inline-size container.
-* A table `MUST` keep the same HTML columns in every profile.
+* Responsive column visibility `MUST` be implemented with static Container Queries.
+* A table `MUST` use a named inline-size query container.
+* A table `MUST` keep the same semantic columns in every generated profile.
 * Hidden columns `MUST` be controlled by static CSS selectors.
-* JavaScript `MUST NOT` measure the table or viewport to decide which columns are visible.
+* JavaScript `MUST NOT` measure the table or viewport to decide column visibility.
 * JavaScript `MUST NOT` toggle responsive column classes.
+* JavaScript `MUST NOT` create or replace Container Query rules at runtime.
 * The implementation `MUST NOT` use `ResizeObserver` for responsive column selection.
-* JSON values `MUST NOT` dynamically create breakpoints or visibility rules.
-* Property order `MUST NOT` automatically determine responsive visibility.
-* The compact profile `MUST` show at least the first configured field and the `Actions` column when other fields are hidden.
-* The medium and wide visibility sets `MUST` follow the table-specific profile matrix.
-* The `Actions` column `MUST` be hidden only when the active profile exposes every field needed for that table.
-* Expected widths `MUST NOT` depend on horizontal scrolling to expose normal columns.
-* Horizontal scrolling `MAY` be retained only as protection for unsupported widths below the minimum expected width.
-* Each profile `MUST` retain fluid behavior within its interval through percentage, fraction, `min()`, `max()`, `clamp()`, wrapping, truncation, or equivalent CSS.
-* A static visibility decision `MUST NOT` imply fixed pixel sizing for the complete table.
+* Runtime values `MUST NOT` dynamically create profile boundaries or visibility rules.
+* Runtime property order `MUST NOT` determine column order or visibility.
+* A variant `MAY` show different columns in different profiles when the profile matrix declares the choice.
+* Expected widths `MUST NOT` depend on horizontal scrolling for normal columns.
+* Horizontal scrolling `MAY` protect unsupported widths below the minimum expected width.
+* Each profile `MUST` preserve usable fluid behavior through fractional widths, `min()`, `max()`, `clamp()`, wrapping, truncation, or equivalent CSS.
 
-## Reusable product contract
+## Component files and insertion
 
-The shared table foundation `MUST` provide:
+* Table HTML `MUST` be inserted directly inside the page `<main>`, after the page's intro section.
+* Each table `MUST` use one local stylesheet named `<table-name>-table-styles.css`.
+* A table that needs JavaScript `MUST` use one local script named `<table-name>-table-code.js`.
+* The shared stylesheet `MUST` load before table stylesheets.
+* Shared `app.js` `MUST` load before a table script that depends on shared behavior.
+* Component scripts `SHOULD` load with `defer`.
+* Table CSS `MUST` use the `components` layer or a nested `components.table-*` sublayer.
+* Table selectors `MUST` be scoped to the table root.
+* Table files `MUST NOT` depend on a remote runtime script, stylesheet, registry, CDN, or service.
 
-* semantic `table`, `caption`, `thead`, `tbody`, `th`, and `td` markup;
-* a filter form using native controls;
-* previous and next paging controls;
-* a named inline-size container;
-* Cascade Layers for base, instance, and details styling;
-* an `Actions` column;
-* a native popover or dialog pattern;
-* label generation;
-* focus and announcement rules;
-* loading, error, empty-result, and no-more-pages behavior.
+## Semantic HTML
 
-The shared foundation `MUST NOT` assume one universal list of visible columns or one universal set of column widths.
+* The shared foundation `MUST` use `table`, `caption`, `thead`, `tbody`, `th`, and `td` semantics.
+* A row-heading field `SHOULD` use `th scope="row"`.
+* Column headings `MUST` use `scope="col"`.
+* Every profile `MUST` use the same logical column order in the generated source.
+* Each configured column class `MUST` appear on the matching heading and body cells.
+* Controls `MUST` have accessible names and native interaction behavior when available.
+* Multiple table regions `MUST` have unique labels and IDs.
 
-## Table-specific declaration
+## Runtime record data
 
-Before implementation, each table `MUST` declare:
+* Runtime records `MUST` use the structure declared by the table configuration.
+* A flat JSON-array variant `MUST` contain one record object per row.
+* Every record `MUST` contain the properties required by the configured columns.
+* The widget `MUST` read values by configured property name.
+* The declared `recordIdField` `MUST` provide a stable row identifier.
+* A record missing a required mapped property `MUST` be rejected as invalid data.
+* Runtime values `MUST NOT` be treated as trusted HTML.
+* A data update error `MUST NOT` replace valid data already displayed.
+* A file-based application `MAY` embed reviewed static records in generated local HTML or JavaScript to avoid `fetch()` under `file:`.
 
-1. its column-configuration JSON file;
-2. its runtime record schema;
-3. the source of runtime JSON data;
-4. `N` and every profile width boundary;
-5. the page shells that supply those widths;
-6. the visible and hidden configured columns in every profile;
-7. the width and text policy for each column;
-8. the filter control for each filterable field;
-9. every row action;
-10. the details-panel grouping and order;
-11. the default `pageSize`;
-12. the client-side or server-side paging strategy.
+## Label and value formatting
 
-A declaration that does not map every configured column to a profile `MUST` be rejected as incomplete.
-
-## Column-configuration JSON
-
-The column configuration is an authoring-time input to AI. It `MUST NOT` be interpreted by the generated application at runtime.
-
-* The configuration root `MUST` be a JSON array.
-* Each array item `MUST` describe one generated column.
-* Each column record `MUST` contain `label`, `type`, and `field`.
-* `label` `MUST` be the final visible label.
-* `type` `MUST` be either `text` or `numeric`.
-* `field` `MUST` name a property read from the runtime data record.
-* The configuration record order `MUST` define logical column order.
-* The generated HTML, CSS, and JavaScript `MUST NOT` fetch or parse the configuration file.
-* A configuration change `MUST` require regeneration and revalidation.
-* A `numeric` column `SHOULD` use end alignment, tabular numerals, numeric filtering, or documented formatting.
-* A `text` column `SHOULD` use wrapping, truncation, and text filtering according to the table declaration.
-* AI `MUST NOT` infer a column from runtime values when that column is absent from the configuration.
-
-## JSON data
-
-* The widget `MUST` accept a top-level JSON array of flat record objects.
-* Every record `MUST` contain the properties mapped by the column configuration.
-* The first configured field `MUST` provide the stable, human-meaningful row identifier.
-* The widget `MUST` read values by mapped property name.
-* Runtime JSON property order `MUST NOT` affect column order or column visibility.
-* A record missing a required mapped property `MUST` be rejected as invalid table data.
-* The widget `MUST NOT` require `label`, `key`, `fields`, or wrapper metadata in a record.
-* Configuration order `MUST` define logical column order, and the profile matrix `MUST` define visibility.
-* Raw property values `MUST` not be treated as trusted HTML.
-* A JSON update error `MUST NOT` replace valid data that is already displayed.
-
-## Label rules
-
-* Underscores `MUST` be replaced with spaces.
-* Regular words `MUST` use an uppercase initial letter.
-* `mm`, `cm`, `dm`, and `m` `MUST` render as `MM`, `CM`, `DM`, and `M`.
-* `article_number` `MUST` produce `Article Number`.
-* `length_mm` `MUST` produce `Length MM`.
-* `width_cm` `MUST` produce `Width CM`.
-* `height_dm` `MUST` produce `Height DM`.
-* `distance_m` `MUST` produce `Distance M`.
-* The icon column label `MUST` be `Actions`.
-* Each icon in the `Actions` column `MUST` have an accessible action-specific name.
-
-## Column treatment
-
-* Each column `MUST` have a table-specific width policy or a documented `auto` policy.
-* A column with short codes `SHOULD` prevent unnecessary wrapping.
-* A numeric column `SHOULD` use end alignment, tabular numerals, and an explicit minimum width.
-* A text column `MUST` choose and document wrap, truncate, or word-break behavior.
-* Truncation `MUST NOT` be the only access to important hidden text.
-* The table definition `MUST` test the longest expected value in each displayed column.
-* Column widths `MUST` be authored from content requirements; they `MUST NOT` be inferred during rendering.
+* An explicit configured label `MUST` take precedence over a derived label.
+* A generated fallback label `MAY` replace underscores with spaces.
+* Regular fallback words `SHOULD` use an uppercase initial letter.
+* The measurement units `mm`, `cm`, `dm`, and `m` `MAY` render as `MM`, `CM`, `DM`, and `M` when the table's labeling rules declare them.
+* A formatter `MUST NOT` change filtering semantics or record identity.
+* Numeric treatment `SHOULD` use end alignment and tabular numerals.
+* Text treatment `MUST` declare wrap, truncate, or word-break behavior when the default is unsuitable.
 
 ## Filters
 
-* A table `MUST` declare the fields that are filterable.
-* Each filter `MUST` use an appropriate native control and identify its field.
-* The filter value `MUST` not be confused with a missing record value.
-* Multiple filters `MUST` combine with logical conjunction unless the table declaration states another rule.
-* Filter changes `MUST` recalculate the filtered count and return to the first page.
+* A table variant `MAY` declare zero, one, or multiple filters.
+* Each declared filter `MUST` name its field and native control type.
+* A filter `MUST NOT` confuse a filter value with a missing record value.
+* Multiple filters `MUST` combine with logical conjunction unless the configuration declares another rule.
+* Filter changes `MUST` recalculate the filtered count and return to the first page when paging exists.
 * Resetting filters `MUST NOT` modify source records.
-* The interface `MUST` distinguish no matches from a loading failure.
+* The interface `MUST` distinguish no matches from a loading or data failure.
 
 ## Paging
 
-* The widget `MUST` accept a positive-integer `pageSize`.
-* Filters `MUST` be applied before paging.
-* Every page, except the final page, `MUST` contain at most `pageSize` rows.
-* The widget `MUST` show the current page, total page count, and filtered record count.
+* A table variant `MAY` disable paging.
+* A paged table `MUST` declare a positive-integer `pageSize`.
+* The paging mode `MUST` be declared as client-side, server-side, or another documented strategy.
+* Filters `MUST` be applied before client-side paging.
+* The widget `MUST` show the current page, total page count, and filtered record count when paging is enabled.
 * Previous and next controls `MUST` be disabled when no destination exists.
-* Changing pages `MUST NOT` change the record order or responsive profile.
-* Changing pages `SHOULD` preserve or restore focus on the control used.
-* A data update that invalidates the current page `MUST` select a valid page.
+* Changing pages `MUST NOT` change record order or responsive profile.
+* Changing pages `SHOULD` preserve or restore focus on the initiating control.
 
-## Details view
+## Details and row actions
 
-* The details view `MUST` contain every field in logical order.
-* The `Actions` column `MUST` be visible only in a profile with hidden fields.
-* The details view `MUST` use a description list or equivalent semantics.
-* The details view `MUST` have a title identifying the row.
+* A table variant `MAY` declare zero, one, or multiple row actions.
+* Details `MAY` use a popover, dialog, inline region, or another documented native pattern.
 * A popover `MAY` be used for non-modal details.
-* A dialog `SHOULD` be used for blocking actions, editing, confirmation, or explicit decision flows.
-* The user `MUST` be able to open and close the view with a keyboard.
-* Closing the view `MUST` restore focus to the originating action.
+* A dialog `SHOULD` be used for a blocking action, editing, confirmation, or explicit decision.
+* A details view `MUST` include the fields declared for that variant in a documented order.
+* A row action `MUST` have an action-specific accessible name.
+* Keyboard users `MUST` be able to open and close declared details.
+* Closing details `MUST` restore focus to the originating action.
 
 ## JavaScript responsibility
 
 JavaScript `MAY`:
 
-* validate JSON;
+* validate records;
 * render rows and details;
 * apply filters and calculate pages;
 * update paging and result status;
-* supplement a native interaction when required;
+* supplement native interactions when required;
 * restore focus for complex state.
 
 JavaScript `MUST NOT`:
 
-* infer profile widths from rendered content;
-* decide whether a column fits;
+* fetch or parse `<table-name>-table.json`;
+* infer profile widths or column visibility from rendered content;
 * move columns at runtime;
-* create or replace Container Query rules at runtime;
-* depend on a reactive framework for this component.
+* generate responsive rules at runtime;
+* depend on a reactive framework for a table unless a separate architecture decision approves it.
 
-If a no-JavaScript data fallback is required, the application `MUST` server-render the initial page and the related details. A JSON-only initialization path does not by itself provide that fallback.
+## Instance instructions and AI controls
 
-## AI authoring controls
-
-* AI `MAY` transform the configuration JSON and reusable template into profile definitions, static HTML, table-specific CSS, and minimum data-loading JavaScript.
-* The generated application `MUST NOT` fetch, parse, or interpret the column-configuration JSON.
-* AI `MUST` report missing screen or container information as an assumption.
-* AI `MUST` use the three-profile draft baseline when no alternative is approved.
-* AI-generated responsive decisions `MUST` be reviewed before they become implementation artifacts.
-* A reviewer `MUST` verify every profile against representative data.
-* A reviewer `MUST` test every boundary immediately below and at the threshold.
+* `<table-name>-instructions.md` `MUST` explain how to apply the paired JSON configuration.
+* Instance-specific prompt text `MUST` live in `<table-name>-instructions.md`.
+* AI `MAY` transform the configuration and instructions into static HTML, CSS, and JavaScript.
+* AI `MUST` report missing data or page-container information as an assumption instead of inventing it.
+* AI-generated decisions `MUST` be reviewed before they become implementation artifacts.
+* A reviewer `MUST` test every configured profile against representative data.
 * AI `MUST NOT` be required by the delivered table at runtime.
 
 ## Acceptance criteria
 
-1. The table definition lists `N`, every width boundary, and every visible column for each profile.
-2. At a container width immediately below and at each boundary, the rendered columns exactly match the profile matrix.
-3. At a compact width, the first field remains visible and `Actions` is available if fields are hidden.
-4. At wide width, `Actions` is hidden only when the profile exposes every field.
-5. No JavaScript or `ResizeObserver` code changes responsive column visibility.
-6. Long representative values do not overlap adjacent columns at expected widths.
-7. The table remains usable at browser zoom and with increased text size.
-8. A JSON record missing a required configured field is rejected.
-9. `article_number` renders as `Article Number`, and `length_mm` renders as `Length MM`.
-10. With 60 records and `pageSize: 20`, the widget displays three pages.
-11. A filter that returns seven records displays one page with seven rows.
-12. The details panel displays all row fields and restores focus after closing.
-13. The table contains no dependency on runtime AI.
-14. The delivered application contains no fetch or parse operation for the column-configuration JSON.
-15. Numeric and text columns use their generated type-specific treatments.
-16. Changing the configuration and rerunning the approved prompt changes the static implementation after review.
+1. The JSON configuration names the table, record identifier, columns, profiles, and outputs.
+2. Each profile renders exactly its configured column list at and immediately below its boundaries.
+3. Multiple table variants can coexist without CSS, container, ID, or JavaScript collisions.
+4. No JavaScript or `ResizeObserver` code changes responsive column visibility.
+5. Long representative values remain usable at expected widths, browser zoom, and increased text size.
+6. Records missing a required configured field are rejected.
+7. Declared filters, paging, actions, and details behave according to the instance instructions.
+8. Details, when present, preserve logical field order and restore focus.
+9. The table has no runtime dependency on AI or a remote library.
+10. The delivered application contains no request for `<table-name>-table.json`.
+11. Changing an instance configuration and following its instructions changes only the reviewed static artifacts for that table.
+12. The shared architecture and specifications do not contain binding values for one table instance.
 
 ## Open draft decisions
 
-* confirm the three-profile count and the `40rem` and `72rem` baseline thresholds;
-* inventory the actual page shells that will contain the table;
-* decide the default `pageSize`;
-* choose popover or dialog per table use case;
-* define capitalization for non-unit acronyms;
-* decide whether paging is client-side, server-side, or supports both;
-* decide whether to store a generated-table manifest for traceability without loading it at runtime;
+* define which additional column types and formatters the shared implementation will support;
+* decide whether generated-table manifests are needed for traceability without runtime loading;
+* decide when a static fallback is required for JavaScript-rendered data;
+* approve additional profile or interaction variants as applications require them.

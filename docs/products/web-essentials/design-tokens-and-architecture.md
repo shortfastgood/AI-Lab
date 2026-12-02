@@ -340,9 +340,25 @@ Each reusable component has two knowledge files. Use the lowercase, hyphenated c
 <component-name>-specs.md
 ```
 
-The architecture document explains the component's purpose, design decisions, markup, state, layer boundaries, and relationship to the page shell. It can contain a design configuration and an authoring prompt that explains how to apply the configuration. The specification document defines the required behavior with `MUST`, `SHOULD`, and `MAY`, including accessibility, responsive states, edge cases, and acceptance criteria.
+The architecture document explains the component type's shared design decisions, supported variants, markup, state, layer boundaries, and relationship to the page shell. The specification document defines shared behavior with `MUST`, `SHOULD`, and `MAY`, including accessibility, responsive states, edge cases, and acceptance criteria. These two files can describe general concepts and multiple supported variants without selecting one instance-specific design.
 
 The existing [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) documents demonstrate this paired format.
+
+Keep concrete design configuration and instance-specific application instructions outside the shared documents. Use this pattern:
+
+```text
+<instance-name>-<component-name>.json
+<instance-name>-instructions.md
+```
+
+For a table, the component suffix is `table`, which produces:
+
+```text
+<table-name>-table.json
+<table-name>-instructions.md
+```
+
+The first table instance uses [tracks-table.json](tracks-table.json) for its design and [tracks-instructions.md](tracks-instructions.md) for the instructions and authoring prompt.
 
 Add the component HTML directly inside the page's `<main>`, after the `intro-section` and before any later page-specific content. The component owns its root element and semantic descendants; the page owns placement and the order of components.
 
@@ -387,19 +403,15 @@ If the component requires JavaScript, add a separate local `<component-name>-cod
 
 The component script enhances only the component's local root and behavior. It must preserve native HTML behavior, work with every complete page that loads the component, and have no remote runtime dependency.
 
-An architecture document may include a design configuration and the prompt used to apply it:
+An instance instructions document may include the design-application prompt:
 
 ```markdown
-## Design configuration
-
-<!-- JSON, YAML, or another reviewed authoring format -->
-
 ## Authoring prompt
 
 <!-- Instructions for converting the configuration and specifications into static files -->
 ```
 
-Design configuration and prompt text are authoring inputs. The browser must not be required to fetch, parse, or interpret them. AI may generate or revise the static HTML, CSS, and JavaScript, but the resulting files require review against the component specifications.
+The JSON file is the design configuration. The paired instructions file contains the instance-specific prompt and the procedure for applying it. Both are authoring inputs. The browser must not be required to fetch, parse, or interpret either file. AI may generate or revise static HTML, CSS, and JavaScript, but the resulting files require review against the shared component specifications and the selected instance configuration.
 
 ## Collapsible Sidebar via `:has()`
 

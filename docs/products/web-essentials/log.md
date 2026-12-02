@@ -1,6 +1,7 @@
 # Product Update Log
 
 ## 2026-12-02
+* **Separated table instance design**: Refined the shared table architecture, specifications, and navigation/component integration for multiple variants and added [Tracks Table Configuration](tracks-table.json) plus [Tracks Table Instructions](tracks-instructions.md).
 * **Documented component integration**: Updated [Design Tokens and Architecture](design-tokens-and-architecture.md) with the paired architecture/specification contract, local HTML, CSS, and JavaScript files, `components` layer rules, and design-configuration prompt guidance.
 * **Renamed table concepts**: Renamed the responsive table concepts from `tables-*` to `table-*` and updated incoming links without creating additional concept files.
 * **Standardized page introductions**: Updated [Design Tokens and Architecture](design-tokens-and-architecture.md) to define a shared `intro-section` at the start of every main-content area and assign `.intro-row` to the `layout` layer.

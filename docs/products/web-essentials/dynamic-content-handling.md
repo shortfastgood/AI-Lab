@@ -31,6 +31,8 @@ Every document contains:
 * a shared `styles.css` file;
 * a shared `app.js` file loaded with `defer`.
 
+When a page uses a component with separate assets, it can also load local `<component-name>-styles.css` and `<component-name>-code.js` files after the shared assets. These files belong to the destination page and are not dependencies of the navigation mechanism.
+
 The menu always uses normal URLs:
 
 ```html
@@ -384,7 +386,7 @@ The baseline implementation does not:
 5. Back and forward navigation restore the corresponding page content.
 6. Modified clicks and new-window behavior remain native.
 7. A failed fetch opens the full destination document instead of failing silently.
-8. The enhanced path works with shared `styles.css` and `app.js` only.
+8. The navigation enhancement requires only the destination HTML and shared `styles.css` and `app.js`; local page-component assets may be added independently.
 9. HTML pages use normal HTTP cache validation without a custom route cache.
 10. The delivered page has no runtime dependency on an AI service or external library.
 11. The sidebar's compact or extended state remains consistent across complete-document navigation and back/forward restoration.

@@ -19,6 +19,11 @@ The product overview prioritizes:
 
 * [Design Tokens and Architecture](design-tokens-and-architecture.md) - Design token organization and Cascade Layer precedence for maintainable pure-CSS pages.
 * [Dynamic Content Handling](dynamic-content-handling.md) - Native local-page navigation with optional same-origin partial updates and browser-managed caching for served pages.
-* [Responsive Table Architecture](table-architecture.md) - Static, table-specific Container Query profiles with AI-assisted authoring.
-* [Responsive Table Specifications](table-specs.md) - Requirements for predefined profiles, table-specific layouts, filtering, and paging.
+* [Responsive Table Architecture](table-architecture.md) - Shared architecture for multiple configurable table variants and local generated assets.
+* [Responsive Table Specifications](table-specs.md) - Shared requirements for table variants, static profiles, interactions, and local assets.
+
+## Table instances
+
+* [Tracks Table Configuration](tracks-table.json) - Draft profile, column, filter, details, paging, and artifact configuration for the tracks table.
+* [Tracks Table Instructions](tracks-instructions.md) - Table-specific authoring prompt and procedure for applying the tracks configuration.
 
