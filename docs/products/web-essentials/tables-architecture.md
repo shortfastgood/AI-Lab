@@ -3,10 +3,18 @@ type: Product Architecture
 title: Responsive Table Architecture
 description: Static, table-specific responsive profiles implemented with Container Queries and AI-assisted authoring.
 status: draft
+sources:
+  - id: maerklin-c-track-data
+    resource: https://github.com/shortfastgood/Hobby-Railway/blob/8157bb9251901aefccb17f79ead19f8b56d38d89/data/tracks/maerklin-c-tracks.json
+    title: Märklin C-track data example
+    last_modified: "2026-11-28"
+generated:
+  by: process:llmwiki-maintenance
+  at: "2026-11-28T08:13:27.793+01:00"
 ---
 # Responsive Table Architecture
 
-This draft replaces automatic column collapsing with an explicit, static responsive design. Each table is treated as a separate component because tables can have different fields, minimum widths, text behavior, actions, and useful presentation priorities.
+This draft replaces automatic column collapsing with an explicit, static responsive design. Each table is treated as a separate component because tables can have different fields, minimum widths, text behavior, actions, and useful presentation priorities. The worked example uses all 10 properties from 40 Märklin C-track records.[^maerklin-c-track-data]
 
 A responsive table declares a finite number of container profiles. Each profile has:
 
@@ -34,18 +42,21 @@ These three thresholds are a first-draft baseline, not a claim that every table 
 
 ## Table-specific profile matrix
 
-Every table needs a profile matrix before HTML and CSS are generated. The following example uses a track record with selected fields:
+Every table needs a profile matrix before HTML and CSS are generated. The following example uses every field in the track record:
 
 | Column | Compact | Medium | Wide |
 | --- | --- | --- | --- |
 | `article_number` | Visible | Visible | Visible |
-| `scale` | Hidden | Visible | Visible |
 | `section_type` | Hidden | Visible | Visible |
-| `scale_ratio` | Hidden | Hidden | Visible |
+| `length_mm` | Hidden | Visible | Visible |
+| `angle_degrees` | Hidden | Visible | Visible |
+| `secondary_angle_degrees` | Hidden | Visible | Visible |
 | `material_code` | Hidden | Hidden | Visible |
-| `angle_degrees` | Hidden | Hidden | Visible |
-| `length_mm` | Hidden | Hidden | Visible |
-| `Actions` | Visible | Visible | Hidden only if no fields are hidden |
+| `scale` | Hidden | Hidden | Visible |
+| `scale_ratio` | Hidden | Hidden | Visible |
+| `gauge_mm` | Hidden | Hidden | Visible |
+| `electrical_system` | Hidden | Hidden | Visible |
+| `Actions` | Visible | Visible | Hidden |
 
 The visibility matrix is not inferred from runtime JSON property order or field values. Configuration record order defines logical column order. The first configured field remains the row identifier. The matrix defines responsive presentation.
 
@@ -96,11 +107,6 @@ The three required fields are:
     "field": "article_number"
   },
   {
-    "label": "Scale",
-    "type": "text",
-    "field": "scale"
-  },
-  {
     "label": "Section Type",
     "type": "text",
     "field": "section_type"
@@ -109,6 +115,41 @@ The three required fields are:
     "label": "Length MM",
     "type": "numeric",
     "field": "length_mm"
+  },
+  {
+    "label": "Angle Degrees",
+    "type": "numeric",
+    "field": "angle_degrees"
+  },
+  {
+    "label": "Secondary Angle Degrees",
+    "type": "numeric",
+    "field": "secondary_angle_degrees"
+  },
+  {
+    "label": "Material Code",
+    "type": "text",
+    "field": "material_code"
+  },
+  {
+    "label": "Scale",
+    "type": "text",
+    "field": "scale"
+  },
+  {
+    "label": "Scale Ratio",
+    "type": "text",
+    "field": "scale_ratio"
+  },
+  {
+    "label": "Gauge MM",
+    "type": "numeric",
+    "field": "gauge_mm"
+  },
+  {
+    "label": "Electrical System",
+    "type": "text",
+    "field": "electrical_system"
   }
 ]
 ```
@@ -211,17 +252,20 @@ The JSON document remains an array of flat record objects:
 [
   {
     "article_number": "20224",
+    "section_type": "curve",
+    "length_mm": 185.55,
+    "angle_degrees": 24.3,
+    "secondary_angle_degrees": 0,
+    "material_code": "C",
     "scale": "H0",
     "scale_ratio": "1:87",
-    "section_type": "curve",
-    "material_code": "C",
-    "angle_degrees": 24.3,
-    "length_mm": 185.55
+    "gauge_mm": 16.5,
+    "electrical_system": "ac_centre_rail"
   }
 ]
 ```
 
-All records in one table contain the properties mapped by the configuration. Runtime object property order is irrelevant. The first configured field is the row identifier. A record that does not contain every required mapped property is invalid.
+All records in one table contain the properties mapped by the configuration. Numeric zero is a value, not an omitted measurement. Runtime object property order is irrelevant. The first configured field is the row identifier. A record that does not contain every required mapped property is invalid.
 
 The displayed label is derived from a property name by replacing underscores with spaces and capitalizing regular words. The measurement units `mm`, `cm`, `dm`, and `m` become `MM`, `CM`, `DM`, and `M`.
 
@@ -233,6 +277,8 @@ Examples:
 * `width_cm` becomes `Width CM`;
 * `height_dm` becomes `Height DM`;
 * `distance_m` becomes `Distance M`.
+
+Value formatting is separate from label generation. For this example, a table-specific formatter can render `curve` as `Curve`, `buffer_stop_track` as `Buffer Stop Track`, and `ac_centre_rail` as `AC Centre Rail`. Formatters must not change filtering or record identity.
 
 ## Container and HTML structure
 
@@ -253,24 +299,30 @@ The table host is a named inline-size container. Its name must be unique enough 
     <thead>
       <tr>
         <th scope="col" class="column--article-number">Article Number</th>
+        <th scope="col" class="column--section-type">Section Type</th>
+        <th scope="col" class="column--length column--numeric">Length MM</th>
+        <th scope="col" class="column--angle column--numeric">Angle Degrees</th>
+        <th scope="col" class="column--secondary-angle column--numeric">Secondary Angle Degrees</th>
+        <th scope="col" class="column--material-code">Material Code</th>
         <th scope="col" class="column--scale">Scale</th>
         <th scope="col" class="column--scale-ratio">Scale Ratio</th>
-        <th scope="col" class="column--section-type">Section Type</th>
-        <th scope="col" class="column--material-code">Material Code</th>
-        <th scope="col" class="column--angle column--numeric">Angle Degrees</th>
-        <th scope="col" class="column--length column--numeric">Length MM</th>
+        <th scope="col" class="column--gauge column--numeric">Gauge MM</th>
+        <th scope="col" class="column--electrical-system">Electrical System</th>
         <th scope="col" class="column--actions">Actions</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <th scope="row" class="column--article-number">20224</th>
+        <td class="column--section-type">Curve</td>
+        <td class="column--length column--numeric">185.55</td>
+        <td class="column--angle column--numeric">24.3</td>
+        <td class="column--secondary-angle column--numeric">0</td>
+        <td class="column--material-code">C</td>
         <td class="column--scale">H0</td>
         <td class="column--scale-ratio">1:87</td>
-        <td class="column--section-type">Curve</td>
-        <td class="column--material-code">C</td>
-        <td class="column--angle column--numeric">24.3</td>
-        <td class="column--length column--numeric">185.55</td>
+        <td class="column--gauge column--numeric">16.5</td>
+        <td class="column--electrical-system">AC Centre Rail</td>
         <td class="column--actions">
           <button
             type="button"
@@ -286,7 +338,7 @@ The table host is a named inline-size container. Its name must be unique enough 
 
   <nav class="table-pagination" aria-label="Table pages">
     <button type="button" data-page="previous">Previous</button>
-    <output aria-live="polite">Page 1 of 4 - 96 records</output>
+    <output aria-live="polite">Page 1 of 4 - 40 records</output>
     <button type="button" data-page="next">Next</button>
   </nav>
 </section>
@@ -315,17 +367,23 @@ The compact profile is the base state. Medium and wide rules reveal only the col
   .tracks-table .column--numeric {
     text-align: end;
     font-variant-numeric: tabular-nums;
+  }
+
+  .tracks-table td.column--numeric {
     white-space: nowrap;
   }
 }
 
 @layer components.table-instance {
+  .tracks-table .column--section-type,
+  .tracks-table .column--length,
+  .tracks-table .column--angle,
+  .tracks-table .column--secondary-angle,
+  .tracks-table .column--material-code,
   .tracks-table .column--scale,
   .tracks-table .column--scale-ratio,
-  .tracks-table .column--section-type,
-  .tracks-table .column--material-code,
-  .tracks-table .column--angle,
-  .tracks-table .column--length {
+  .tracks-table .column--gauge,
+  .tracks-table .column--electrical-system {
     display: none;
   }
 
@@ -339,37 +397,46 @@ The compact profile is the base state. Medium and wide rules reveal only the col
   }
 
   @container tracks-table (min-width: 40rem) {
-    .tracks-table .column--scale {
-      display: table-cell;
-      inline-size: 5rem;
-    }
-
     .tracks-table .column--section-type {
       display: table-cell;
-      inline-size: 10rem;
+      inline-size: 8rem;
       overflow-wrap: anywhere;
+    }
+
+    .tracks-table .column--length,
+    .tracks-table .column--angle {
+      display: table-cell;
+      inline-size: 6rem;
+    }
+
+    .tracks-table .column--secondary-angle {
+      display: table-cell;
+      inline-size: 8rem;
     }
   }
 
   @container tracks-table (min-width: 72rem) {
-    .tracks-table .column--scale-ratio,
     .tracks-table .column--material-code,
-    .tracks-table .column--angle,
-    .tracks-table .column--length {
+    .tracks-table .column--scale,
+    .tracks-table .column--scale-ratio,
+    .tracks-table .column--gauge,
+    .tracks-table .column--electrical-system {
       display: table-cell;
+    }
+
+    .tracks-table .column--material-code,
+    .tracks-table .column--scale,
+    .tracks-table .column--gauge {
+      inline-size: 6rem;
     }
 
     .tracks-table .column--scale-ratio {
       inline-size: 7rem;
     }
 
-    .tracks-table .column--material-code {
-      inline-size: 8rem;
-    }
-
-    .tracks-table .column--angle,
-    .tracks-table .column--length {
-      inline-size: 8rem;
+    .tracks-table .column--electrical-system {
+      inline-size: 10rem;
+      overflow-wrap: anywhere;
     }
 
     .tracks-table .column--actions {
@@ -396,6 +463,26 @@ When a profile hides any field, the row's `Actions` column provides access to a 
       <dd>20224</dd>
     </div>
     <div>
+      <dt>Section Type</dt>
+      <dd>Curve</dd>
+    </div>
+    <div>
+      <dt>Length MM</dt>
+      <dd>185.55</dd>
+    </div>
+    <div>
+      <dt>Angle Degrees</dt>
+      <dd>24.3</dd>
+    </div>
+    <div>
+      <dt>Secondary Angle Degrees</dt>
+      <dd>0</dd>
+    </div>
+    <div>
+      <dt>Material Code</dt>
+      <dd>C</dd>
+    </div>
+    <div>
       <dt>Scale</dt>
       <dd>H0</dd>
     </div>
@@ -404,20 +491,12 @@ When a profile hides any field, the row's `Actions` column provides access to a 
       <dd>1:87</dd>
     </div>
     <div>
-      <dt>Section Type</dt>
-      <dd>Curve</dd>
+      <dt>Gauge MM</dt>
+      <dd>16.5</dd>
     </div>
     <div>
-      <dt>Material Code</dt>
-      <dd>C</dd>
-    </div>
-    <div>
-      <dt>Angle Degrees</dt>
-      <dd>24.3</dd>
-    </div>
-    <div>
-      <dt>Length MM</dt>
-      <dd>185.55</dd>
+      <dt>Electrical System</dt>
+      <dd>AC Centre Rail</dd>
     </div>
   </dl>
   <button
@@ -463,3 +542,5 @@ Each table definition is tested at:
 The tests verify the declared matrix. They do not attempt to prove that one universal table layout works for arbitrary content.
 
 See also the [responsive table specifications](tables-specs.md).
+
+[^maerklin-c-track-data]: Märklin C-track data example at commit `8157bb9251901aefccb17f79ead19f8b56d38d89`, observed 2026-11-28.
