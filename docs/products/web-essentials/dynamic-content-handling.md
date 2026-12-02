@@ -47,7 +47,7 @@ This gives the application two modes without requiring two source-code branches:
 
 | Environment | Navigation behavior |
 | --- | --- |
-| `file:` | The browser performs normal document navigation. JavaScript enhancement is disabled. |
+| `file:` | The browser performs normal document navigation. JavaScript may preserve shared browser-side shell preferences but does not change the navigation model. |
 | HTTP(S) with JavaScript | An internal `data-page-link` request may update only the `<main>` content. |
 | HTTP(S) without JavaScript | The browser performs normal document navigation. |
 
@@ -105,9 +105,23 @@ Every destination is a complete, directly openable document:
 
 The page-content boundary is stable in every document. Only descendants of `[data-page-content]` are replaced during enhanced navigation.
 
-The common shell can be maintained from one authoring-time template and generated into the final complete HTML files. The template is not required at runtime. Generated HTML files remain independently openable.
+The shared shell is maintained directly in every complete HTML file. AI may assist with authoring and synchronization, but no template generator or AI service is required at runtime.
 
 Shared visual concerns belong in `styles.css`. The shell, tokens, layout, components, and utilities should follow the Cascade Layer structure described in [Design Tokens and Architecture](design-tokens-and-architecture.md).
+
+## Shared change workflow
+
+The wiki is the reference for large or general changes that affect shared page structure or behavior. Describe the intended change in the relevant wiki concept before adapting it to the complete HTML files. AI can then use that description to identify affected pages, apply the repeated edits, and compare the resulting shared parts for consistency.
+
+Make a page-specific detail change on one page first. With AI assistance, review the pages connected by shared markup, layout, behavior, or navigation and replicate the change only where it is necessary. Do not copy page-specific content to unrelated pages.
+
+AI-assisted changes require review before they become implementation artifacts. Every complete HTML file remains independently openable after the shared or propagated changes are applied.
+
+## Local implementation and open-source input
+
+The delivered application must not reference a remote script, stylesheet, package registry, CDN, or other runtime service. This rule prevents an external network dependency; it does not prevent an existing open-source package from informing design or implementation.
+
+If an open-source solution is adapted, keep only the functions and procedures required by the application in a local file such as `app.js` or another product-owned asset. Review the source license, retain any required notices, and verify that the extracted code has no unresolved runtime dependency. The delivered page must execute from the local copy without contacting the source project.
 
 ## Local-file behavior
 
@@ -121,6 +135,20 @@ Local use requires:
 * relative CSS and JavaScript paths;
 * complete HTML at every navigation destination;
 * no dependence on a local web server.
+
+## Shared shell state
+
+JavaScript may preserve intentional shell preferences when a full document navigation would otherwise reset them. The sidebar collapse state is one such preference.
+
+Each document must read the state with a stable, product-scoped `localStorage` key during initialization and after a page is restored from browser navigation history. A user change must update the same key. The state value must be validated before it is applied.
+
+The key stores only the shell preference, not page content or navigation history:
+
+```text
+small-tracks.sidebar-collapsed
+```
+
+If browser storage is unavailable or contains an invalid value, the current page remains usable and reports the condition through the browser console. The page must not fall back to a network request or an external runtime dependency.
 
 ## HTTP(S) progressive enhancement
 
@@ -271,7 +299,7 @@ function updateNavigation(resource) {
 }
 ```
 
-This JavaScript has one purpose: route enhancement. View-specific behavior should use shared event delegation so it remains active after a content replacement. Fetched content must not contain page-specific scripts because scripts from a parsed fragment are not a dependable execution mechanism.
+Under HTTP(S), route enhancement is one responsibility of `app.js`. The shared file can also manage persistent shell preferences without intercepting links. View-specific behavior should use shared event delegation so it remains active after a content replacement. Fetched content must not contain page-specific scripts because scripts from a parsed fragment are not a dependable execution mechanism.
 
 ## Content replacement boundaries
 
@@ -359,11 +387,12 @@ The baseline implementation does not:
 8. The enhanced path works with shared `styles.css` and `app.js` only.
 9. HTML pages use normal HTTP cache validation without a custom route cache.
 10. The delivered page has no runtime dependency on an AI service or external library.
+11. The sidebar's compact or extended state remains consistent across complete-document navigation and back/forward restoration.
+12. A storage failure leaves every page navigable and reports the failure without making a network request.
+13. The delivered application contains no runtime reference to an external script, stylesheet, package, CDN, or service.
 
 ## Open draft decisions
 
-* define whether the shared shell will be maintained manually or generated from an authoring-time template;
-* confirm the complete menu and canonical file names;
 * select the server cache headers for HTML and versioned assets;
 * decide whether native View Transition CSS is desirable for full-page fallback;
 * decide whether server fragments are needed after measuring full-document response sizes;

@@ -1,5 +1,10 @@
 # Product Update Log
 
+## 2026-12-02
+* **Preserved sidebar state**: Updated [Design Tokens and Architecture](design-tokens-and-architecture.md) and [Dynamic Content Handling](dynamic-content-handling.md) so complete-document navigation preserves the compact or extended shell state in browser-local storage, without remote runtime dependencies.
+* **Applied local page navigation**: Confirmed the canonical Small Tracks menu and complete-document filenames by applying the `file:` implementation without HTTP(S) enhancement.
+* **Defined shared maintenance workflow**: Updated [Dynamic Content Handling](dynamic-content-handling.md) so the wiki governs broad changes and AI assists with reviewed, page-to-page synchronization of shared or affected details.
+
 ## 2026-12-01
 * **Added dynamic content draft**: Added [Dynamic Content Handling](dynamic-content-handling.md) for complete local-file navigation, progressive HTTP(S) content replacement, minimal JavaScript, and browser-managed caching.
 

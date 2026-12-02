@@ -26,15 +26,15 @@ This first declaration is the layer contract. The layers are listed from the bro
 
 The declaration must precede all layer blocks. It fixes the precedence order before later declarations can depend on it. A normal declaration in a later layer has higher precedence than a normal declaration in an earlier layer, which keeps overrides predictable without `!important` or increasing selector specificity. Separate layers also let a component use semantic selectors while tokens and layout remain independent.
 
-The page is initialized at runtime only for behavior that CSS and native HTML cannot provide. Its JavaScript block runs at the end of the document, after the relevant navigation, title, toast, and button elements have been parsed. It therefore has the following reasons and order:
+The page is initialized at runtime only for behavior that CSS and native HTML cannot provide. Its shared JavaScript file loads with `defer`, after the HTML has been parsed and before the page is reported ready. Navigation remains native. The script therefore has the following reasons and order:
 
-1. Capture the page-title, navigation, toast, and timer state once.
-2. Bind navigation clicks and the new-plan action after their elements exist.
-3. Read `window.location.hash` and select a valid initial section.
-4. Reuse the same `setActiveSection` function for initial state and later interactions.
-5. Use a short-lived toast only for feedback that changes during interaction.
+1. Locate the checkbox that controls the shared sidebar state.
+2. Read the validated compact/extended preference from browser-local storage.
+3. Restore the checkbox state so the existing `:has()` CSS rules continue to control the layout.
+4. Save the preference when the user changes the checkbox.
+5. Restore it again when the browser shows a page from its navigation history.
 
-This placement avoids an unnecessary `DOMContentLoaded` listener because the script is loaded after the markup it initializes. It also keeps startup deterministic: known URL state is applied once, while later navigation actions update the same state without reloading the page.
+The script does not duplicate the layout decision in JavaScript. CSS remains responsible for grid dimensions, visibility, transitions, and responsive behavior. JavaScript only preserves the HTML state that those CSS selectors consume.
 
 ## Reset Layer
 
