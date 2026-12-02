@@ -1,5 +1,14 @@
 # Product Update Log
 
+## 2026-12-01
+* **Added dynamic content draft**: Added [Dynamic Content Handling](dynamic-content-handling.md) for complete local-file navigation, progressive HTTP(S) content replacement, minimal JavaScript, and browser-managed caching.
+
+## 2026-11-29
+* **Documented base layer**: Added the `base` layer chapter to [Design Tokens and Architecture](design-tokens-and-architecture.md), describing document defaults, interactions, focus visibility, and layer boundaries.
+
+## 2026-11-28
+* **Aligned track table architecture**: Updated [Responsive Table Architecture](tables-architecture.md) to use the complete Märklin C-track record schema, with a 10-field profile matrix, static CSS, value formatting, and matching row details.
+
 ## 2026-11-26
 * **Added sidebar pattern**: Added the `Collapsible Sidebar via :has()` chapter to [Design Tokens and Architecture](design-tokens-and-architecture.md).
 * **Documented reset layer**: Added the second chapter to [Design Tokens and Architecture](design-tokens-and-architecture.md), explaining each Small Tracks reset rule and why the initialization is deliberately limited.
