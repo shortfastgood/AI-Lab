@@ -79,6 +79,53 @@ The reset is intentionally limited. It does not remove list structure, focus ind
 
 Pseudo-elements are included in the `box-sizing` initialization because generated content must follow the same sizing model as real elements. The `reset` layer has the lowest explicit precedence, which means later layers can change any rule when the component design requires it without using `!important`.
 
+## Base Layer
+
+The `base` layer establishes application-wide document defaults after the reset and before layout or component rules:
+
+```css
+@layer base {
+  body {
+    min-width: 20rem;
+    background: var(--color-bg-app);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    transform: translateY(-3px);
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(40 116 66 / 0.35);
+    outline-offset: 3px;
+  }
+}
+```
+
+The `body` rule connects the page to the token system:
+
+* `min-width` protects the application from layouts narrower than the supported compact width.
+* `background` and `color` establish the default application color contrast.
+* `font-family` makes the tokenized font stack the inheritance source for text and form controls.
+* `line-height` provides a readable global text rhythm without defining component-specific typography.
+
+The button and link rule removes the temporary tap highlight on WebKit-based mobile browsers. This is safe only because the layer also provides `:focus-visible`, which preserves a clear keyboard focus indicator. Focus must not be removed globally without a visible replacement.
+
+The shared button transition and hover movement establish a common interaction response across unstyled and component buttons. More specific components can still override this behavior in later layers. Motion-sensitive requirements should be handled explicitly if this interaction pattern is reused in production, for example by respecting `prefers-reduced-motion`.
+
+The `base` layer sits between `reset` and `layout`. It should contain stable document-level defaults and shared interaction states, but not component appearance, grid structure, or page-specific positioning. Keeping those concerns in later layers limits the scope of global rules and makes component overrides predictable.
+
 ## Standardizing CSS Variables
 
 A maintenable pure CSS page requires a clear design token architecture. A stylesheet using native CSS @layer directives establish strict precedence without relying on !important or high-specificity selector chains.
