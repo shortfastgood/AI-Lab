@@ -1,6 +1,8 @@
 # Product Update Log
 
 ## 2026-12-02
+* **Documented component integration**: Updated [Design Tokens and Architecture](design-tokens-and-architecture.md) with the paired architecture/specification contract, local HTML, CSS, and JavaScript files, `components` layer rules, and design-configuration prompt guidance.
+* **Renamed table concepts**: Renamed the responsive table concepts from `tables-*` to `table-*` and updated incoming links without creating additional concept files.
 * **Standardized page introductions**: Updated [Design Tokens and Architecture](design-tokens-and-architecture.md) to define a shared `intro-section` at the start of every main-content area and assign `.intro-row` to the `layout` layer.
 * **Preserved sidebar state**: Updated [Design Tokens and Architecture](design-tokens-and-architecture.md) and [Dynamic Content Handling](dynamic-content-handling.md) so complete-document navigation preserves the compact or extended shell state in browser-local storage, without remote runtime dependencies.
 * **Applied local page navigation**: Confirmed the canonical Small Tracks menu and complete-document filenames by applying the `file:` implementation without HTTP(S) enhancement.
@@ -13,7 +15,7 @@
 * **Documented base layer**: Added the `base` layer chapter to [Design Tokens and Architecture](design-tokens-and-architecture.md), describing document defaults, interactions, focus visibility, and layer boundaries.
 
 ## 2026-11-28
-* **Aligned track table architecture**: Updated [Responsive Table Architecture](tables-architecture.md) to use the complete Märklin C-track record schema, with a 10-field profile matrix, static CSS, value formatting, and matching row details.
+* **Aligned track table architecture**: Updated [Responsive Table Architecture](table-architecture.md) to use the complete Märklin C-track record schema, with a 10-field profile matrix, static CSS, value formatting, and matching row details.
 
 ## 2026-11-26
 * **Added sidebar pattern**: Added the `Collapsible Sidebar via :has()` chapter to [Design Tokens and Architecture](design-tokens-and-architecture.md).
@@ -21,17 +23,17 @@
 * **Documented layer initialization**: Added a first chapter to [Design Tokens and Architecture](design-tokens-and-architecture.md) describing the Small Tracks Cascade Layer order and the reasons for its DOM-ready JavaScript initialization.
 
 ## 2026-11-25
-* **Added table generation contract**: Added authoring-time column configuration JSON and an AI prompt template to [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md). Runtime code does not interpret the configuration, and static profiles retain fluid CSS behavior.
-* **Revised responsive table model**: Replaced generic automatic column collapse with static, table-specific Container Query profiles in [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md). Defined a three-profile draft baseline and separated reusable behavior from AI-assisted per-table authoring.
+* **Added table generation contract**: Added authoring-time column configuration JSON and an AI prompt template to [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md). Runtime code does not interpret the configuration, and static profiles retain fluid CSS behavior.
+* **Revised responsive table model**: Replaced generic automatic column collapse with static, table-specific Container Query profiles in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md). Defined a three-profile draft baseline and separated reusable behavior from AI-assisted per-table authoring.
 
 ## 2026-11-24
-* **Defined action column label**: Set the responsive table icon-column label to `Actions` in [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md).
-* **Defined measurement units**: Limited uppercase measurement-unit labels to `mm`, `cm`, `dm`, and `m` in [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md).
-* **Added unit label rule**: Updated [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md) so recognized measurement units such as `mm` and `cm` are rendered as `MM` and `CM`.
-* **Simplified table JSON contract**: Aligned [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md) with flat JSON record objects and labels derived from property names.
-* **Translated table concepts**: Formulated [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md) in English.
-* **Updated responsive tables**: Added ordered JSON fields, per-column filtering, configurable page size, paging behavior, and acceptance criteria to [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md).
-* **Added drafts**: Added [Responsive Table Architecture](tables-architecture.md) and [Responsive Table Specifications](tables-specs.md) for adaptive tables with hidden-column detail access and optional incremental loading.
+* **Defined action column label**: Set the responsive table icon-column label to `Actions` in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md).
+* **Defined measurement units**: Limited uppercase measurement-unit labels to `mm`, `cm`, `dm`, and `m` in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md).
+* **Added unit label rule**: Updated [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) so recognized measurement units such as `mm` and `cm` are rendered as `MM` and `CM`.
+* **Simplified table JSON contract**: Aligned [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) with flat JSON record objects and labels derived from property names.
+* **Translated table concepts**: Formulated [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) in English.
+* **Updated responsive tables**: Added ordered JSON fields, per-column filtering, configurable page size, paging behavior, and acceptance criteria to [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md).
+* **Added drafts**: Added [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) for adaptive tables with hidden-column detail access and optional incremental loading.
 
 ## 2026-11-22
 * **Added section**: Added the `CSS Grid grid-template-areas` application-shell section to [Design Tokens and Architecture](design-tokens-and-architecture.md).

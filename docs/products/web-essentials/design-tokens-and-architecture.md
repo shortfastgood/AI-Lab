@@ -331,6 +331,76 @@ The intro belongs to the `layout` layer because `.intro-row` controls alignment,
 
 Keep `.intro-title`, `.intro-copy`, `.eyebrow`, and action appearance in the `components` layer. This preserves the layer contract: the `layout` layer positions the section, while `components` supplies its visual treatment.
 
+## Adding components to main content
+
+Each reusable component has two knowledge files. Use the lowercase, hyphenated component name in both filenames:
+
+```text
+<component-name>-architecture.md
+<component-name>-specs.md
+```
+
+The architecture document explains the component's purpose, design decisions, markup, state, layer boundaries, and relationship to the page shell. It can contain a design configuration and an authoring prompt that explains how to apply the configuration. The specification document defines the required behavior with `MUST`, `SHOULD`, and `MAY`, including accessibility, responsive states, edge cases, and acceptance criteria.
+
+The existing [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) documents demonstrate this paired format.
+
+Add the component HTML directly inside the page's `<main>`, after the `intro-section` and before any later page-specific content. The component owns its root element and semantic descendants; the page owns placement and the order of components.
+
+```html
+<main class="app-main" id="main-content" data-page-content tabindex="-1">
+  <section class="intro-section" aria-labelledby="page-intro-title">
+    <!-- Intro contract described above -->
+  </section>
+
+  <section class="component-name" aria-labelledby="component-name-title">
+    <h2 id="component-name-title">Component title</h2>
+    <!-- Component-specific semantic HTML -->
+  </section>
+</main>
+```
+
+Add component appearance in a separate local stylesheet named `<component-name>-styles.css`. Load the shared stylesheet first so the layer order and design tokens already exist, then load the component stylesheet:
+
+```html
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="component-name-styles.css">
+```
+
+All component rules belong to the `components` layer. A component may use a nested component sublayer when it needs an explicit internal order.
+
+```css
+@layer components {
+  .component-name {
+    /* Component-level layout and appearance */
+  }
+}
+```
+
+Scope selectors to the component root. Do not duplicate reset, token, base, or application-shell rules in the component stylesheet. Do not create unlayered rules merely to override shared styles.
+
+If the component requires JavaScript, add a separate local `<component-name>-code.js` file and load it with `defer`. Load shared `app.js` first when the component depends on shared behavior:
+
+```html
+<script src="app.js" defer></script>
+<script src="component-name-code.js" defer></script>
+```
+
+The component script enhances only the component's local root and behavior. It must preserve native HTML behavior, work with every complete page that loads the component, and have no remote runtime dependency.
+
+An architecture document may include a design configuration and the prompt used to apply it:
+
+```markdown
+## Design configuration
+
+<!-- JSON, YAML, or another reviewed authoring format -->
+
+## Authoring prompt
+
+<!-- Instructions for converting the configuration and specifications into static files -->
+```
+
+Design configuration and prompt text are authoring inputs. The browser must not be required to fetch, parse, or interpret them. AI may generate or revise the static HTML, CSS, and JavaScript, but the resulting files require review against the component specifications.
+
 ## Collapsible Sidebar via `:has()`
 
 With the CSS :has() relational pseudo-class, state management can be driven purely by DOM state (such as checked checkboxes or data attributes).
