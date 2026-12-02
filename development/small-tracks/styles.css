@@ -146,6 +146,13 @@
     padding: var(--space-xl);
   }
 
+  .intro-row {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-lg);
+  }
+
   .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -241,6 +248,11 @@
 
     .dashboard-grid {
       gap: var(--space-md);
+    }
+
+    .intro-row {
+      align-items: stretch;
+      flex-direction: column;
     }
   }
 }
@@ -447,13 +459,6 @@
     font-weight: 800;
   }
 
-  .welcome-row {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--space-lg);
-  }
-
   .eyebrow {
     margin-bottom: var(--space-xs);
     color: var(--color-brand-primary);
@@ -463,13 +468,13 @@
     text-transform: uppercase;
   }
 
-  .welcome-row h2 {
+  .intro-title {
     font-size: clamp(1.7rem, 4vw, 2.65rem);
     letter-spacing: -0.045em;
     line-height: 1.1;
   }
 
-  .welcome-copy {
+  .intro-copy {
     max-width: 42rem;
     margin-top: 0.65rem;
     color: var(--color-text-secondary);
@@ -686,11 +691,6 @@
     .sidebar-toggle,
     .sidebar-toggle-control {
       display: none;
-    }
-
-    .welcome-row {
-      align-items: stretch;
-      flex-direction: column;
     }
 
     .primary-button {
