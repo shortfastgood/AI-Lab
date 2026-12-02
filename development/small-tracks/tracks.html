@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Small Tracks tracks workspace">
+  <title>Small Tracks - Tracks</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar">
+      <a class="brand" href="index.html" aria-label="Small Tracks dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 3v18M20 3v18M4 7h16M4 17h16M8 3l-4 4M20 7l-4-4M8 17l-4 4M20 17l-4 4"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Small Tracks</span>
+          <span class="brand-tagline">Railway studio</span>
+        </span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a class="nav-item" href="index.html" data-page-link aria-label="Home">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/>
+            </svg>
+          </span>
+          <span class="nav-label">Home</span>
+        </a>
+        <a class="nav-item" href="tracks.html" data-page-link aria-current="page" aria-label="Tracks">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 3v18M19 3v18M5 7h14M5 17h14M3 3h4M17 3h4M3 21h4M17 21h4"/>
+            </svg>
+          </span>
+          <span class="nav-label">Tracks</span>
+        </a>
+        <a class="nav-item" href="track-plans.html" data-page-link aria-label="Track Plans">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 3h6v6H4zM14 15h6v6h-6zM7 9v5a4 4 0 0 0 4 4h3M14 6h6M17 3v6"/>
+            </svg>
+          </span>
+          <span class="nav-label">Track Plans</span>
+        </a>
+        <a class="nav-item" href="trains.html" data-page-link aria-label="Trains">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 11h16M8 3v8M16 3v8M7 19l-2 3M17 19l2 3"/>
+              <circle cx="8" cy="15" r="1" fill="currentColor" stroke="none"/>
+              <circle cx="16" cy="15" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="nav-label">Trains</span>
+        </a>
+        <a class="nav-item" href="settings.html" data-page-link aria-label="Settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 2.46-.09-.02a1.7 1.7 0 0 0-1.8.6l-1.38 0a1.7 1.7 0 0 0-1.44 1.02l-.08.17h-3.18l-.08-.17A1.7 1.7 0 0 0 8.9 20l-1.38 0a1.7 1.7 0 0 0-1.8-.6l-.09.02-1.42-2.46.06-.06A1.7 1.7 0 0 0 4.6 15l-1.38-.7V11l1.38-.7a1.7 1.7 0 0 0 .34-1.88l-.06-.06 1.42-2.46.09.02a1.7 1.7 0 0 0 1.8-.6l1.38-.7a1.7 1.7 0 0 0 1.44-1.02l.08-.17h3.18l.08.17A1.7 1.7 0 0 0 15.1 4.62l1.38.7a1.7 1.7 0 0 0 1.8.6l.09-.02 1.42 2.46-.06.06a1.7 1.7 0 0 0-.34 1.88l1.38.7v3.3z"/>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-note">
+        <p>Layout ready</p>
+        <p>Start with a plan, then add the tracks and trains you need.</p>
+      </div>
+    </aside>
+
+    <header class="app-header">
+      <div class="header-heading">
+        <input
+          class="sidebar-toggle"
+          id="sidebar-toggle"
+          type="checkbox"
+          aria-label="Toggle navigation"
+          aria-controls="app-sidebar"
+        >
+        <label class="sidebar-toggle-control" for="sidebar-toggle" title="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </label>
+        <h1 class="header-title" id="page-title">Tracks</h1>
+      </div>
+      <div class="header-meta">
+        <span class="system-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          All systems operational
+        </span>
+        <span class="avatar" aria-label="Profile for Alex Morgan">AM</span>
+      </div>
+    </header>
+
+    <main class="app-main" id="main-content" data-page-content tabindex="-1">
+      <section aria-labelledby="tracks-title">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">Track library</p>
+            <h2 id="tracks-title">Tracks</h2>
+            <p class="welcome-copy">This page is reserved for track definitions, status, and track-specific controls.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid" aria-label="Tracks workspace">
+        <article class="panel workspace-panel">
+          <div class="panel-header">
+            <h3>Tracks workspace</h3>
+            <span>Ready for page content</span>
+          </div>
+          <p class="workspace-copy">Track records and controls will be added to this page without changing the shared application shell.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
