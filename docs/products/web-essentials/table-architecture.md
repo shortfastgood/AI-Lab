@@ -541,6 +541,6 @@ Each table definition is tested at:
 
 The tests verify the declared matrix. They do not attempt to prove that one universal table layout works for arbitrary content.
 
-See also the [responsive table specifications](tables-specs.md).
+See also the [responsive table specifications](table-specs.md).
 
 [^maerklin-c-track-data]: Märklin C-track data example at commit `8157bb9251901aefccb17f79ead19f8b56d38d89`, observed 2026-11-28.

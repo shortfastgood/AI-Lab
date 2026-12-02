@@ -6,7 +6,7 @@ status: draft
 ---
 # Responsive Table Specifications
 
-These specifications define the initial behavior of a statically responsive table that conforms to the [proposed architecture](tables-architecture.md). The terms `MUST`, `SHOULD`, and `MAY` describe mandatory, recommended, and optional requirements.
+These specifications define the initial behavior of a statically responsive table that conforms to the [proposed architecture](table-architecture.md). The terms `MUST`, `SHOULD`, and `MAY` describe mandatory, recommended, and optional requirements.
 
 ## Design model
 
