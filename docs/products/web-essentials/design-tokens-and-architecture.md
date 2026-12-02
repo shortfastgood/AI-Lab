@@ -288,6 +288,49 @@ The foundation of any pages layout is in its mani application shell. For a dashb
 }
 ```
 
+## Main content intro layout
+
+Every complete application page starts its `<main>` content with one intro section. The section identifies the page before the first content group, but does not own component appearance.
+
+```html
+<main class="app-main">
+  <section class="intro-section" aria-labelledby="page-intro-title">
+    <div class="intro-row">
+      <div>
+        <p class="eyebrow">Page category</p>
+        <h2 class="intro-title" id="page-intro-title">Page title</h2>
+        <p class="intro-copy">Short page context.</p>
+      </div>
+      <a class="primary-button" href="next-page.html">Page action</a>
+    </div>
+  </section>
+
+  <!-- Page-specific content -->
+</main>
+```
+
+The intro belongs to the `layout` layer because `.intro-row` controls alignment, spacing, and the responsive direction of the introductory content. A page action is optional, so the row must also work with one child.
+
+```css
+@layer layout {
+  .intro-row {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-lg);
+  }
+
+  @media (max-width: 47rem) {
+    .intro-row {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  }
+}
+```
+
+Keep `.intro-title`, `.intro-copy`, `.eyebrow`, and action appearance in the `components` layer. This preserves the layer contract: the `layout` layer positions the section, while `components` supplies its visual treatment.
+
 ## Collapsible Sidebar via `:has()`
 
 With the CSS :has() relational pseudo-class, state management can be driven purely by DOM state (such as checked checkboxes or data attributes).
