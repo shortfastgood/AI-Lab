@@ -133,15 +133,17 @@ A maintenable pure CSS page requires a clear design token architecture. A styles
 ```css
 @layer tokens {
   :root {
-    /* Color Palette - Light & Dark Adaptive Values */
-    --color-bg-app: #f8fafc;
-    --color-bg-surface: #ffffff;
-    --color-bg-subtle: #f1f5f9;
-    --color-border: #e2e8f0;
+    color-scheme: light dark;
 
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #475569;
-    --color-text-muted: #94a3b8;
+    /* Native Light/Dark adaptive token definitions */
+    --color-bg-app: light-dark(#f8fafc, #0f172a);
+    --color-bg-surface: light-dark(#ffffff, #1e293b);
+    --color-bg-subtle: light-dark(#f1f5f9, #334155);
+    --color-border: light-dark(#e2e8f0, #334155);
+
+    --color-text-primary: light-dark(#0f172a, #f8fafc);
+    --color-text-secondary: light-dark(#475569, #cbd5e1);
+    --color-text-muted: light-dark(#94a3b8, #64748b);
 
     --color-brand-primary: #2563eb;
     --color-brand-light: #eff6ff;
