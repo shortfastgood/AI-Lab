@@ -1,0 +1,4 @@
+interface:
+  display_name: "Accessibility WCAG 2.2"
+  short_description: "Audit WCAG 2.2 AA/AAA with traceable test evidence"
+  default_prompt: "Use $accessibility-wcag to assess this application against WCAG 2.2 AA and report AAA gaps separately, with reproducible findings and an explicit coverage matrix."
