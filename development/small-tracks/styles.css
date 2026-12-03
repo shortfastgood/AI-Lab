@@ -28,13 +28,18 @@
 
 @layer tokens {
   :root {
-    --color-bg-app: #f5f7f3;
-    --color-bg-surface: #ffffff;
-    --color-bg-subtle: #edf1e9;
-    --color-border: #dce3d8;
-    --color-text-primary: #182218;
-    --color-text-secondary: #5e6b5e;
-    --color-text-muted: #899388;
+    color-scheme: light dark;
+
+    /* Native Light/Dark adaptive token definitions */
+    --color-bg-app: light-dark(#f8fafc, #0f172a);
+    --color-bg-surface: light-dark(#ffffff, #1e293b);
+    --color-bg-subtle: light-dark(#f1f5f9, #334155);
+    --color-border: light-dark(#e2e8f0, #334155);
+
+    --color-text-primary: light-dark(#0f172a, #f8fafc);
+    --color-text-secondary: light-dark(#475569, #cbd5e1);
+    --color-text-muted: light-dark(#94a3b8, #64748b);
+
     --color-brand-primary: #287442;
     --color-brand-dark: #1e5a33;
     --color-brand-light: #e5f2e7;
