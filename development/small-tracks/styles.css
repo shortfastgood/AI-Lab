@@ -31,32 +31,42 @@
     color-scheme: light dark;
 
     /* Native Light/Dark adaptive token definitions */
-    --color-bg-app: light-dark(#f8fafc, #0f172a);
-    --color-bg-surface: light-dark(#ffffff, #1e293b);
-    --color-bg-subtle: light-dark(#f1f5f9, #334155);
-    --color-border: light-dark(#e2e8f0, #334155);
+    --color-bg-app: light-dark(oklch(98.42% 0.0034 247.77), oklch(20.77% 0.0398 265.75));
+    --color-bg-surface: light-dark(oklch(100% 0 0), oklch(27.95% 0.0368 260.03));
+    --color-bg-subtle: light-dark(oklch(96.83% 0.0069 247.85), oklch(37.17% 0.0392 257.28));
+    --color-bg-header: light-dark(oklch(97.35% 0.0057 128.57 / 0.9), oklch(27.95% 0.0368 260.03 / 0.9));
+    --color-border: light-dark(oklch(92.88% 0.0126 255.48), oklch(37.17% 0.0392 257.28));
 
-    --color-text-primary: light-dark(#0f172a, #f8fafc);
-    --color-text-secondary: light-dark(#475569, #cbd5e1);
-    --color-text-muted: light-dark(#94a3b8, #64748b);
+    --color-text-primary: light-dark(oklch(20.77% 0.0398 265.75), oklch(98.42% 0.0034 247.77));
+    --color-text-secondary: light-dark(oklch(44.55% 0.0374 257.27), oklch(86.90% 0.0198 252.88));
+    --color-text-muted: light-dark(oklch(71.07% 0.0351 256.78), oklch(55.44% 0.0407 257.41));
 
-    --color-brand-primary: #287442;
-    --color-brand-dark: #1e5a33;
-    --color-brand-light: #e5f2e7;
-    --color-accent: #e6a23c;
-    --color-warning-light: #fff4df;
+    /* Brand colors */
+    --color-brand-primary: oklch(49.88% 0.1088 151.52);
+    --color-brand-dark: oklch(41.78% 0.0895 151.90);
+    --color-brand-light: oklch(94.84% 0.0201 150.10);
+    --color-accent: oklch(76.07% 0.1392 73.32);
+    --color-warning-light: oklch(97.02% 0.0300 83.64);
+
+    /* Typography & Spacing Scale */
     --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --space-xs: 0.25rem;
-    --space-sm: 0.5rem;
-    --space-md: 1rem;
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
-    --space-2xl: 3rem;
+    --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+
+    --space-xs: 0.25rem;  /* 4px */
+    --space-sm: 0.5rem;   /* 8px */
+    --space-md: 1rem;     /* 16px */
+    --space-lg: 1.5rem;   /* 24px */
+    --space-xl: 2rem;     /* 32px */
+    --space-2xl: 3rem;    /* 48px */
+
+    /* Elevation & Radius */
+
     --radius-sm: 0.5rem;
     --radius-md: 0.875rem;
     --radius-lg: 1.25rem;
-    --shadow-sm: 0 1px 2px rgb(24 34 24 / 0.06);
-    --shadow-md: 0 14px 35px rgb(35 55 35 / 0.08);
+
+    --shadow-sm: 0 1px 2px oklch(23.87% 0.0236 144.79 / 0.06);
+    --shadow-md: 0 14px 35px oklch(31.33% 0.0436 144.45 / 0.08);
     --sidebar-width: 17rem;
     --sidebar-collapsed-width: 5rem;
     --header-height: 5rem;
@@ -87,7 +97,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid rgb(40 116 66 / 0.35);
+    outline: 3px solid oklch(49.88% 0.1088 151.52 / 0.35);
     outline-offset: 3px;
   }
 }
@@ -141,7 +151,7 @@
     justify-content: space-between;
     gap: var(--space-lg);
     padding: 0 var(--space-xl);
-    background: rgb(245 247 243 / 0.9);
+    background: var(--color-bg-header);
     border-bottom: 1px solid var(--color-border);
     backdrop-filter: blur(12px);
   }
@@ -279,8 +289,8 @@
     place-items: center;
     background: var(--color-brand-primary);
     border-radius: var(--radius-md);
-    box-shadow: 0 8px 18px rgb(40 116 66 / 0.2);
-    color: #ffffff;
+    box-shadow: 0 8px 18px oklch(49.88% 0.1088 151.52 / 0.2);
+    color: oklch(100% 0 0);
   }
 
   .brand-mark svg {
@@ -353,10 +363,10 @@
   .sidebar-note {
     padding: var(--space-md);
     background:
-      linear-gradient(145deg, rgb(40 116 66 / 0.96), rgb(30 90 51 / 0.96)),
+      linear-gradient(145deg, oklch(49.88% 0.1088 151.52 / 0.96), oklch(41.78% 0.0895 151.90 / 0.96)),
       var(--color-brand-dark);
     border-radius: var(--radius-md);
-    color: #ffffff;
+    color: oklch(100% 0 0);
   }
 
   .sidebar-note p:first-child {
@@ -368,7 +378,7 @@
 
   .sidebar-note p:last-child {
     margin-top: var(--space-sm);
-    color: rgb(255 255 255 / 0.72);
+    color: oklch(100% 0 0 / 0.72);
     font-size: 0.8rem;
   }
 
@@ -419,7 +429,7 @@
   }
 
   .sidebar-toggle:focus-visible + .sidebar-toggle-control {
-    outline: 3px solid rgb(40 116 66 / 0.35);
+    outline: 3px solid oklch(49.88% 0.1088 151.52 / 0.35);
     outline-offset: 3px;
   }
 
@@ -445,10 +455,10 @@
   .status-dot {
     width: 0.55rem;
     height: 0.55rem;
-    background: #47a963;
-    border: 2px solid #dff3e4;
+    background: oklch(65.87% 0.1385 150.28);
+    border: 2px solid oklch(94.53% 0.0290 153.35);
     border-radius: 50%;
-    box-shadow: 0 0 0 3px rgb(71 169 99 / 0.12);
+    box-shadow: 0 0 0 3px oklch(65.87% 0.1385 150.28 / 0.12);
   }
 
   .avatar {
@@ -457,7 +467,7 @@
     height: 2.35rem;
     place-items: center;
     background: var(--color-brand-light);
-    border: 1px solid #cce2d0;
+    border: 1px solid oklch(89.15% 0.0338 150.80);
     border-radius: 50%;
     color: var(--color-brand-dark);
     font-size: 0.8rem;
@@ -496,7 +506,7 @@
     border: 0;
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-sm);
-    color: #ffffff;
+    color: oklch(100% 0 0);
     cursor: pointer;
     font-size: 0.88rem;
     font-weight: 750;
@@ -647,9 +657,9 @@
     place-items: center;
     overflow: hidden;
     background:
-      linear-gradient(transparent 95%, rgb(40 116 66 / 0.06) 95%),
-      linear-gradient(90deg, transparent 95%, rgb(40 116 66 / 0.06) 95%),
-      #f8faf6;
+      linear-gradient(transparent 95%, oklch(49.88% 0.1088 151.52 / 0.06) 95%),
+      linear-gradient(90deg, transparent 95%, oklch(49.88% 0.1088 151.52 / 0.06) 95%),
+      oklch(98.25% 0.0057 128.57);
     background-size: 1.25rem 1.25rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
