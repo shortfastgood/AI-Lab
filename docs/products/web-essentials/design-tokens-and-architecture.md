@@ -36,6 +36,46 @@ The page is initialized at runtime only for behavior that CSS and native HTML ca
 
 The script does not duplicate the layout decision in JavaScript. CSS remains responsible for grid dimensions, visibility, transitions, and responsive behavior. JavaScript only preserves the HTML state that those CSS selectors consume.
 
+## Modern CSS Color Declarations
+
+The implementation should prefer modern CSS color functions over hexadecimal or legacy RGB strings when the selected color space is intentional. The main choices are `color()`, `lch()`, `lab()`, `oklch()`, and `oklab()`.
+
+```css
+:root {
+  --color-brand-primary: oklch(49.88% 0.1088 151.52);
+  --color-brand-wide-gamut: color(display-p3 0.16 0.45 0.23);
+  --color-neutral-light: lab(96% 0 0);
+  --color-neutral-mixed: lch(96% 2 250);
+  --color-text-on-brand: oklab(98% 0 0);
+}
+```
+
+`oklch()` and `oklab()` describe color in improved perceptual spaces. Their lightness values correspond more consistently to perceived brightness than many RGB or HSL scales. `oklch()` is especially useful for design tokens because it separates lightness, chroma, and hue; a single hue can therefore be varied without changing the basic model unexpectedly.
+
+`lch()` and `lab()` provide CIE perceptual color spaces that are more useful than RGB for controlled color relationships. `lch()` exposes lightness, chroma, and hue directly, while `lab()` exposes lightness and the green-red and blue-yellow opponent axes.
+
+The `color()` function addresses an explicit color space and is the preferred option for a known wide-gamut destination. For example, `color(display-p3 0.16 0.45 0.23)` can represent display-P3 values that are outside the traditional sRGB gamut.
+
+Advantages of these declarations include:
+
+* more predictable perceptual lightness for text and surface pairs;
+* more stable scales for hover, active, focus, disabled, and dark-theme states;
+* direct control of chroma and hue instead of six-digit hex or three-channel RGB values;
+* access to wider gamuts when the browser and display support them;
+* better control of color interpolation and generated gradients or transitions;
+* semantic separation of color intent from a device-specific output format.
+
+Modern color syntax should use sRGB-compatible fallbacks when broad legacy-browser support is required:
+
+```css
+.button {
+  background: #287442;
+  background: oklch(49.88% 0.1088 151.52);
+}
+```
+
+The fallback declaration comes first so an unsupported function is ignored and the next declaration can provide the modern value when supported. Tokens should not mix multiple spaces only for the sake of variety. Choose `oklch()` or `oklab()` for the common semantic token scale, use `lab()` or `lch()` when the CIE model is specifically needed, and use `color()` for an explicitly addressed wide-gamut or other supported color space.
+
 ## Reset Layer
 
 The `reset` layer initializes a small, deliberate set of browser defaults before tokens, base styles, layout, and components are applied:
@@ -107,7 +147,7 @@ The `base` layer establishes application-wide document defaults after the reset 
   }
 
   :focus-visible {
-    outline: 3px solid rgb(40 116 66 / 0.35);
+    outline: 3px solid oklch(49.88% 0.1088 151.52 / 0.35);
     outline-offset: 3px;
   }
 }
@@ -128,7 +168,7 @@ The `base` layer sits between `reset` and `layout`. It should contain stable doc
 
 ## Standardizing CSS Variables
 
-A maintenable pure CSS page requires a clear design token architecture. A stylesheet using native CSS @layer directives establish strict precedence without relying on !important or high-specificity selector chains.
+A maintainable pure-CSS page requires a clear design token architecture. The implementation uses native CSS `@layer` directives and semantic custom properties so that the page does not rely on `!important` or high-specificity selector chains.
 
 ```css
 @layer tokens {
@@ -136,23 +176,25 @@ A maintenable pure CSS page requires a clear design token architecture. A styles
     color-scheme: light dark;
 
     /* Native Light/Dark adaptive token definitions */
-    --color-bg-app: light-dark(#f8fafc, #0f172a);
-    --color-bg-surface: light-dark(#ffffff, #1e293b);
-    --color-bg-subtle: light-dark(#f1f5f9, #334155);
-    --color-border: light-dark(#e2e8f0, #334155);
+    --color-bg-app: light-dark(oklch(98.42% 0.0034 247.77), oklch(20.77% 0.0398 265.75));
+    --color-bg-surface: light-dark(oklch(100% 0 0), oklch(27.95% 0.0368 260.03));
+    --color-bg-subtle: light-dark(oklch(96.83% 0.0069 247.85), oklch(37.17% 0.0392 257.28));
+    --color-bg-header: light-dark(oklch(97.35% 0.0057 128.57 / 0.9), oklch(27.95% 0.0368 260.03 / 0.9));
+    --color-border: light-dark(oklch(92.88% 0.0126 255.48), oklch(37.17% 0.0392 257.28));
 
-    --color-text-primary: light-dark(#0f172a, #f8fafc);
-    --color-text-secondary: light-dark(#475569, #cbd5e1);
-    --color-text-muted: light-dark(#94a3b8, #64748b);
+    --color-text-primary: light-dark(oklch(20.77% 0.0398 265.75), oklch(98.42% 0.0034 247.77));
+    --color-text-secondary: light-dark(oklch(44.55% 0.0374 257.27), oklch(86.90% 0.0198 252.88));
+    --color-text-muted: light-dark(oklch(71.07% 0.0351 256.78), oklch(55.44% 0.0407 257.41));
 
-    --color-brand-primary: #2563eb;
-    --color-brand-light: #eff6ff;
-    --color-success: #16a34a;
-    --color-warning: #d97706;
-    --color-danger: #dc2626;
+    /* Brand colors */
+    --color-brand-primary: oklch(49.88% 0.1088 151.52);
+    --color-brand-dark: oklch(41.78% 0.0895 151.90);
+    --color-brand-light: oklch(94.84% 0.0201 150.10);
+    --color-accent: oklch(76.07% 0.1392 73.32);
+    --color-warning-light: oklch(97.02% 0.0300 83.64);
 
     /* Typography & Spacing Scale */
-    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
 
     --space-xs: 0.25rem;  /* 4px */
@@ -160,24 +202,25 @@ A maintenable pure CSS page requires a clear design token architecture. A styles
     --space-md: 1rem;     /* 16px */
     --space-lg: 1.5rem;   /* 24px */
     --space-xl: 2rem;     /* 32px */
+    --space-2xl: 3rem;    /* 48px */
 
     /* Elevation & Radius */
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 
-    /* Layout Dimensions */
-    --sidebar-width: 260px;
-    --sidebar-collapsed-width: 72px;
-    --header-height: 64px;
-    --transition-speed: 0.25s;
-    --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
+    --radius-sm: 0.5rem;
+    --radius-md: 0.875rem;
+    --radius-lg: 1.25rem;
+
+    --shadow-sm: 0 1px 2px oklch(23.87% 0.0236 144.79 / 0.06);
+    --shadow-md: 0 14px 35px oklch(31.33% 0.0436 144.45 / 0.08);
+    --sidebar-width: 17rem;
+    --sidebar-collapsed-width: 5rem;
+    --header-height: 5rem;
+    --transition-speed: 180ms;
   }
 }
 ```
+
+The `light-dark()` tokens allow the same semantic property to resolve to different colors according to the active `light` or `dark` color scheme. The implementation expresses colors with the perceptual `oklch()` function. For example, `--color-bg-header` keeps the header translucent in both modes: `oklch(97.35% 0.0057 128.57 / 0.9)` in light mode and `oklch(27.95% 0.0368 260.03 / 0.9)` in dark mode.
 
 ## CSS Grid grid-template-areas
 
@@ -244,7 +287,7 @@ The foundation of any pages layout is in its mani application shell. For a dashb
     background-color: var(--color-bg-app);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
-    transition: grid-template-columns var(--transition-speed) var(--transition-easing);
+    transition: grid-template-columns var(--transition-speed) ease;
   }
 
   .app-header {
@@ -252,12 +295,11 @@ The foundation of any pages layout is in its mani application shell. For a dashb
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 var(--space-lg);
-    background-color: var(--color-bg-surface);
+    gap: var(--space-lg);
+    padding: 0 var(--space-xl);
+    background: var(--color-bg-header);
     border-bottom: 1px solid var(--color-border);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    backdrop-filter: blur(12px);
   }
 
   .app-sidebar {
@@ -442,7 +484,10 @@ With the CSS :has() relational pseudo-class, state management can be driven pure
     color: var(--color-text-secondary);
     text-decoration: none;
     border-left: 3px solid transparent;
-    transition: all var(--transition-speed) var(--transition-easing);
+    transition:
+      color var(--transition-speed) ease,
+      background var(--transition-speed) ease,
+      transform var(--transition-speed) ease;
   }
 
   .nav-item:hover,
