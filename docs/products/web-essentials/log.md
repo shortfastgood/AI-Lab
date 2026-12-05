@@ -1,5 +1,8 @@
 # Product Update Log
 
+## 2026-12-05
+* **Defined progressive content strategy**: Expanded [Dynamic Content Handling](dynamic-content-handling.md) with the HTML-first, CSS-second, minimum-JavaScript-last implementation sequence.
+
 ## 2026-12-04
 * **Documented modern CSS colors**: Added the second chapter of [Design Tokens and Architecture](design-tokens-and-architecture.md) describing `color()`, `lch()`, `lab()`, `oklch()`, `oklab()`, fallback behavior, and perceptual color advantages.
 

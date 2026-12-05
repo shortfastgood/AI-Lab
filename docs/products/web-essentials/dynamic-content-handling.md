@@ -68,6 +68,18 @@ A single HTML file with CSS-driven `hidden` or `:target` panels can be suitable 
 
 The documents can still use `hidden`, `:has()`, `:target`, `<details>`, or popovers for local UI state within a page. These features do not replace application-level navigation.
 
+This separation is also an implementation strategy, not only a maintainability choice. The application should be delivered in successive layers:
+
+1. Start with simple, complete HTML documents that use native links and semantic elements.
+2. Add CSS for presentation and modern browser behavior.
+3. Replace CSS-limitations and repeated presentation logic with new CSS features such as Cascade Layers, Container Queries, `:has()`, popovers, and native form controls.
+4. Add the smallest possible JavaScript only for behavior that HTML and CSS cannot provide.
+5. Add HTTP(S) partial navigation only as an optional enhancement after the complete-document version works.
+
+At each stage, the current result should remain useful. Plain HTML is usable before CSS. CSS-enhanced HTML is usable before JavaScript. Complete HTML documents remain usable when JavaScript is unavailable or when the application is served without partial navigation.
+
+JavaScript should never recreate behavior already available through HTML or CSS. It should be limited to tasks such as preserving cross-page state, validating or loading data, moving focus, managing history, or replacing a complete response fragment on HTTP(S). The value of this sequence is that later code has fewer responsibilities and defects can be isolated at the layer that introduced them.
+
 ## Page document contract
 
 Every destination is a complete, directly openable document:
