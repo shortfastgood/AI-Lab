@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Theme from one color</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="bar">
+      <h1>Theme from one color</h1>
+      <div class="seg" role="group" aria-label="Color scheme">
+        <button type="button" data-t="light" aria-pressed="true">
+          Light
+        </button>
+        <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <label class="pick"><span id="hex" aria-live="polite">#2B8A6E</span><input type="color" id="pick" value="#2b8a6e" aria-label="Brand color" /></label>
+        <p class="lead">
+          Click the number to pick a color. Every color on this page, the
+          buttons, the borders, and the dark mode, is calculated from it.
+        </p>
+        <div class="presets" id="presets">
+          <button type="button" style="--c: #2b8a6e" data-c="#2b8a6e" aria-label="Jade"></button>
+          <button type="button" style="--c: #d9480f" data-c="#d9480f" aria-label="Orange"></button>
+          <button type="button" style="--c: #3b6fd4" data-c="#3b6fd4" aria-label="Blue"></button>
+          <button type="button" style="--c: #b5179e" data-c="#b5179e" aria-label="Magenta"></button>
+          <button type="button" style="--c: #f2c500" data-c="#f2c500" aria-label="Yellow"></button>
+          <button type="button" style="--c: #7a7a7a" data-c="#7a7a7a" aria-label="Gray"></button>
+          <p>
+            Try the yellow and the gray. They are the hardest cases for a
+            generated theme.
+          </p>
+        </div>
+        <pre class="code" id="code">:root { --brand: #2b8a6e; }</pre>
+      </div>
+
+      <article class="sample" aria-label="Sample page">
+        <span class="badge">Draft saved</span>
+        <h2>Quarterly report</h2>
+        <p>
+          The totals are in, and revenue moved the way the forecast said it
+          would. <a href="#">Read the full summary</a> or check the notes
+          below.
+        </p>
+        <p class="hint">Last edited a few minutes ago.</p>
+        <label for="mail">Send a copy to</label>
+        <input id="mail" type="email" placeholder="name@company.com" autocomplete="email" />
+        <div class="row">
+          <button type="button" class="btn">Send report</button>
+          <button type="button" class="btn alt">Save draft</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="tokens">
+      <h2>Your color and the eleven it produces</h2>
+      <p>
+        Each chip shows the color the browser actually painted, and the
+        contrast ratio against what it sits on. Text needs 4.5 to 1, and input
+        borders need 3 to 1.
+      </p>
+      <div class="chips" id="chips"></div>
+      <p class="note">
+        Contrast is the WCAG 2 ratio, read from the painted pixels. Button
+        labels come from <code>contrast-color()</code>, which can only return
+        black or white, so check mid-tone colors by eye. The hover color keeps
+        the same label and shifts away from it, so the contrast rises on
+        hover.
+      </p>
+    </section>
+
+    <p style="margin: 48px 0 0">
+      <a href="https://usman-writes.medium.com/generate-css-light-dark-theme-from-one-color-911307e3ede0?sharedUserId=usman-writes" target="_blank" rel="noopener">Read the original article on Medium</a>
+    </p>
+  </div>
+</body>
+
+</html>
