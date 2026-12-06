@@ -58,6 +58,8 @@ The configuration `SHOULD` declare:
 * `actions`;
 * `details`;
 * `paging`;
+* `actionColumnLabel`;
+* `tableActions`;
 * `formatting`;
 * runtime data delivery and provenance;
 * representative records;
@@ -118,10 +120,19 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * The shared foundation `MUST` use `table`, `caption`, `thead`, `tbody`, `th`, and `td` semantics.
 * A row-heading field `SHOULD` use `th scope="row"`.
 * Column headings `MUST` use `scope="col"`.
+* The first `<thead>` row `MUST` contain the configured column labels.
+* The second `<thead>` row `MUST` contain one filter control or an empty cell for every data column.
+* The last right-hand column `MUST` have the label `Action`.
+* The second row of the `Action` column `MUST` contain table-wide action buttons.
+* The `Action` column `MUST` remain present in every profile when table-wide actions are configured.
+* A table-wide button `MUST` operate on the table as a whole; it `MUST NOT` act as a row-level action.
+* A row-level action `MUST` be rendered in the `Action` data cell of that row.
 * Every profile `MUST` use the same logical column order in the generated source.
 * Each configured column class `MUST` appear on the matching heading and body cells.
 * Controls `MUST` have accessible names and native interaction behavior when available.
 * Multiple table regions `MUST` have unique labels and IDs.
+* When no records match, the `<tbody>` `MUST` contain exactly one empty row with one empty cell per configured column.
+* The empty result row `MUST NOT` contain placeholder text or a cell-spanning message inside the table.
 
 ## Runtime record data
 
@@ -158,7 +169,12 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 ## Paging
 
 * A table variant `MAY` disable paging.
-* A paged table `MUST` declare a positive-integer `pageSize`.
+* A paged table `MUST` declare a positive-integer `pageSize` of at least `10`.
+* AI `MUST` ask the designer for the maximum number of data rows per page during design or update.
+* AI `MUST NOT` accept or generate a `pageSize` lower than `10`.
+* A proposed or existing value `MUST` be confirmed by the designer before it becomes final.
+* `pageSize` `MUST` be fixed in authoring-time configuration and generated static code.
+* `pageSize` `MUST NOT` be inferred from the viewport or changed by JavaScript at runtime.
 * The paging mode `MUST` be declared as client-side, server-side, or another documented strategy.
 * Filters `MUST` be applied before client-side paging.
 * The widget `MUST` show the current page, total page count, and filtered record count when paging is enabled.
@@ -169,6 +185,8 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 ## Details and row actions
 
 * A table variant `MAY` declare zero, one, or multiple row actions.
+* Table-wide actions `MUST` appear in the second row of the `Action` column.
+* Row-level actions `MUST` appear in each record's `Action` data cell.
 * Details `MAY` use a popover, dialog, inline region, or another documented native pattern.
 * A popover `MAY` be used for non-modal details.
 * A dialog `SHOULD` be used for a blocking action, editing, confirmation, or explicit decision.
@@ -220,6 +238,8 @@ JavaScript `MUST NOT`:
 10. The delivered application contains no request for `<table-name>-table.json`.
 11. Changing an instance configuration and following its instructions changes only the reviewed static artifacts for that table.
 12. The shared architecture and specifications do not contain binding values for one table instance.
+13. The first header row shows labels, the second header row shows filters and table-wide actions, and an empty result shows one empty body row.
+14. A paged table has a designer-confirmed `pageSize` that is at least `10`.
 
 ## Open draft decisions
 

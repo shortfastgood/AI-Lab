@@ -65,6 +65,56 @@ The shared table foundation provides:
 
 The shared contract does not prescribe one universal field list, one profile matrix, one filter, one page size, one row action, or one data source.
 
+## Header, filter, and empty rows
+
+The standard table header has two lines:
+
+1. The first `<thead>` row contains the visible column labels.
+2. The second `<thead>` row contains one filter control for each filterable data column. A data column without a filter has an empty filter cell.
+
+The final column on the right is named `Action`. Its second-row cell contains buttons that operate on the whole table, such as clearing filters or refreshing the record set. Row-level actions belong in the `Action` data cells of the `<tbody>`, not in the filter row.
+
+The `Action` column remains present in every profile when table-wide actions are configured. A wide profile can have an empty `Action` data cell when it declares no row-level action.
+
+When the table has no records, render one empty row below the two header lines. The third line contains one empty cell for every configured column, including `Action`. It must not add placeholder text or a colspan. External status text may explain that the result set is empty, but the table's empty body row remains blank.
+
+For example:
+
+```html
+<table class="example-table">
+  <thead>
+    <tr>
+      <th scope="col">Record ID</th>
+      <th scope="col">Section Type</th>
+      <th scope="col">Action</th>
+    </tr>
+    <tr>
+      <td>
+        <input type="search" name="record_id" aria-label="Filter Record ID">
+      </td>
+      <td>
+        <select name="section_type" aria-label="Filter Section Type">
+          <option value="">All</option>
+        </select>
+      </td>
+      <td>
+        <button type="button" name="clearFilters">Clear filters</button>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- No records: keep the third line visually present -->
+    <tr>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+```
+
+The empty row is generated only when the filtered result set contains no records. It is removed when at least one record is available. Profile CSS can hide a configured data column, but the shared HTML source still keeps the same logical column order.
+
 ## Instance configuration
 
 `<table-name>-table.json` is the table's design configuration. Its root is an object so one file can describe a complete variant. It contains the table identity, record model, columns, profiles, optional interactions, formatting, and generated output names.
@@ -93,6 +143,8 @@ A concise structural example is:
   ],
   "filters": [],
   "actions": [],
+  "actionColumnLabel": "Action",
+  "tableActions": [],
   "paging": {
     "mode": "none"
   },
@@ -205,6 +257,10 @@ A table may define:
 * formatters for identifiers, enum-like values, numbers, dates, or units.
 
 Each option belongs to the table configuration and its instructions. The shared architecture supplies the permitted interaction patterns, not one mandatory choice for every table.
+
+When paging is enabled, AI must ask the designer for the maximum number of data rows per page while the table is being designed or updated. The value must be a positive integer of at least `10`. It must be fixed in the table configuration and generated static code. It must not be a runtime setting, a lower page-size fallback, or a value inferred from the viewport.
+
+The first complete table implementation may propose `20` as a reasonable draft, but the proposal must be confirmed before implementation. If the designer gives a value below `10`, AI must reject it and ask for a value of `10` or greater.
 
 ## Instance instructions and authoring
 

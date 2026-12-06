@@ -1,6 +1,7 @@
 # Product Update Log
 
 ## 2026-12-06
+* **Specified table header and empty state**: Updated shared table architecture/specifications and the tracks configuration/instructions for a labels row, a filter row, a final `Action` column, an empty 3-line result state, and a designer-confirmed page size of at least 10.
 * **Defined Native Platform First**: Updated [Web Essentials](index.md) so the bundle overview shifts the developer mindset from JavaScript-first to HTML and CSS native-platform-first, with AI supporting reviewed implementation artifacts.
 
 ## 2026-12-05
@@ -37,7 +38,7 @@
 * **Revised responsive table model**: Replaced generic automatic column collapse with static, table-specific Container Query profiles in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md). Defined a three-profile draft baseline and separated reusable behavior from AI-assisted per-table authoring.
 
 ## 2026-11-24
-* **Defined action column label**: Set the responsive table icon-column label to `Actions` in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md).
+* **Defined action column label**: Set the responsive table icon-column label to `Action` in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md).
 * **Defined measurement units**: Limited uppercase measurement-unit labels to `mm`, `cm`, `dm`, and `m` in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md).
 * **Added unit label rule**: Updated [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) so recognized measurement units such as `mm` and `cm` are rendered as `MM` and `CM`.
 * **Simplified table JSON contract**: Aligned [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md) with flat JSON record objects and labels derived from property names.

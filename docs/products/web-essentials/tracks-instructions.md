@@ -60,12 +60,16 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 
 1. Add one `tracks-table-region` section after the intro.
 2. Keep the table caption and region heading descriptive.
-3. Generate the 10 column headings in configuration order.
-4. Use the configured `column--*` class on matching heading and body cells.
-5. Add the Section Type search control and a reset control.
-6. Add previous, page-status, and next controls for paging.
-7. Add one keyboard-accessible details action when the active profile hides fields.
-8. Render every configured field in configuration order inside the details description list.
+3. Generate the first `<thead>` row with the 10 column labels in configuration order.
+4. Use `Action` as the label of the last right-hand column.
+5. Generate the second `<thead>` row with the Section Type search filter below its data column.
+6. Put the Clear filters table-wide button in the second row of the `Action` column.
+7. Use the configured `column--*` class on matching heading and body cells.
+8. When no records match, add exactly one `<tbody>` row containing empty cells for all configured columns.
+9. When records exist, add a data row for each record in the current page.
+10. Add previous, page-status, and next controls for paging.
+11. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
+12. Render every configured field in configuration order inside the details description list.
 
 ## CSS procedure
 
@@ -75,8 +79,9 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 4. Add static `40rem` and `72rem` Container Queries from the configuration.
 5. Place table base, instance, and details rules in nested `components` layers.
 6. Use the configured widths and wrapping behavior.
-7. Keep the `Actions` column visible in Compact and Medium because fields are hidden there.
-8. Hide `Actions` in Wide because every configured field is visible.
+7. Keep the `Action` column visible in every profile because it contains the Clear filters table-wide action.
+8. Render row details only in the `Action` data cell of Compact and Medium because those profiles hide fields.
+9. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
 
 Do not add JavaScript width measurement or runtime Container Query generation.
 
@@ -90,7 +95,8 @@ The script must:
 * render rows, details, filters, and pages;
 * apply the Section Type filter with case-insensitive contains matching;
 * reset to page 1 after a filter change;
-* show at most 20 records per page;
+* show at most the designer-confirmed `pageSize` records per page;
+* keep `pageSize` fixed at the designer-confirmed value;
 * announce result, error, and page status;
 * restore focus after closing details.
 
@@ -120,10 +126,16 @@ Generate only:
 
 Requirements:
 - Preserve the configured 10-column order and article_number identity.
+- Before implementation, ask the designer for the maximum number of data rows per page.
+- Propose 20 only as a draft. Reject every value below 10 and continue only after
+  the designer confirms a value of at least 10.
+- Render the first header row as labels and the second header row as filters.
+- Put the Clear filters table-wide button in the second row of the Action column.
+- When no records match, render one third-line tbody row with empty cells.
 - Implement Compact, Medium, and Wide as static Container Queries.
 - Add only the configured Section Type search filter.
 - Use a native popover for row details.
-- Use client-side paging with pageSize 20.
+- Use client-side paging with the confirmed `pageSize` value.
 - Keep numeric alignment and configured text behavior.
 - Load all generated assets through local relative paths.
 - Embed or initialize approved records locally; never fetch the JSON design
@@ -140,9 +152,9 @@ Test:
 
 * immediately below and at `40rem`;
 * immediately below and at `72rem`;
-* Compact visibility: Article Number and Actions;
-* Medium visibility: the first five fields and Actions;
-* Wide visibility: all 10 fields and no Actions column;
+* Compact visibility: Article Number and Action;
+* Medium visibility: the first five fields and Action;
+* Wide visibility: all 10 fields and the Action column;
 * the longest representative value in every visible field;
 * 20-row paging, the final partial page, and an empty result;
 * invalid records with a missing configured field;

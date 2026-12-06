@@ -20,8 +20,10 @@
     "insertAfter": ".intro-section",
     "regionClass": "tracks-table-region",
     "tableClass": "tracks-table",
-    "containerName": "tracks-table"
+    "containerName": "tracks-table",
+    "filterRow": true
   },
+  "actionColumnLabel": "Action",
   "artifacts": {
     "stylesheet": "tracks-table-styles.css",
     "script": "tracks-table-code.js"
@@ -166,7 +168,7 @@
         "gauge_mm",
         "electrical_system"
       ],
-      "actionsVisible": false
+      "actionsVisible": true
     }
   ],
   "filters": [
@@ -176,6 +178,13 @@
       "control": "search",
       "match": "contains",
       "caseSensitive": false
+    }
+  ],
+  "tableActions": [
+    {
+      "name": "clearFilters",
+      "label": "Clear filters",
+      "control": "button"
     }
   ],
   "actions": [
@@ -215,7 +224,8 @@
   ],
   "assumptions": [
     "The 40rem and 72rem profile boundaries are a draft for the tracks page.",
-    "The pageSize value of 20 is a draft table-specific choice.",
+    "The pageSize value of 20 is a draft table-specific choice. It requires designer confirmation and must remain at least 10.",
+    "The table header has the data labels in the first row and native filters plus the Clear filters table action in the second row.",
     "The details presentation uses a native popover for the current non-modal use case.",
     "Complete approved runtime records must be supplied from a local authoring source before implementation."
   ]
