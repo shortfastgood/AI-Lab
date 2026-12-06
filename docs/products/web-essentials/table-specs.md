@@ -248,6 +248,21 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * A table variant `MAY` declare zero, one, or multiple row actions.
 * Table-wide actions `MUST` appear in the second row of the `Action` column.
 * Row-level actions `MUST` appear in each record's `Action` data cell.
+* A details action `MUST` open a modal native `<dialog>` when hidden-column content is presented.
+* The details dialog `MUST` display the record title and the hidden field values as a vertical label/value list.
+* The details list `MUST` use `max-block-size` and `overflow-y: auto` when content can exceed the dialog viewport.
+* A visible scrollbar `MUST` indicate when details content extends beyond the available dialog height.
+* The details dialog `MUST` provide `Previous`, `Next`, and `Close` controls.
+* `Close` `MUST` be placed at the lower right of the details dialog footer.
+* `Previous` and `Next` `MUST` be placed to the left of `Close`.
+* `Previous` `MUST` load the previous record in the active filtered and sorted record set.
+* `Next` `MUST` load the next record in the active filtered and sorted record set.
+* `Previous` `MUST` be disabled for the first record.
+* `Next` `MUST` be disabled for the last record.
+* Previous/next navigation `MUST NOT` change filters or sorting.
+* Loading another record `MUST` replace the vertical field list and update the dialog title.
+* Closing or cancelling the details dialog `MUST` restore focus to the originating row action.
+* The details dialog `MUST` be dismissible with `Close` and a native modal dismissal mechanism supported by the instance.
 * Details `MAY` use a popover, dialog, inline region, or another documented native pattern.
 * A popover `MAY` be used for non-modal details.
 * A dialog `SHOULD` be used for a blocking action, editing, confirmation, or explicit decision.
@@ -308,6 +323,7 @@ JavaScript `MUST NOT`:
 19. Text and numeric enum dropdown options appear in the configured alphabetical or numeric order.
 20. Hidden filterable columns appear only in a modal filter dialog and return to the header when visible.
 21. The hidden-filter dialog has a scrollable list and working Apply and Cancel actions.
+22. Hidden-column details use a modal vertical list with Previous/Next/Close controls and correct record boundaries.
 
 ## Open draft decisions
 

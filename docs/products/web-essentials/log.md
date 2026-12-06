@@ -1,6 +1,7 @@
 # Product Update Log
 
 ## 2026-12-06
+* **Added hidden-column details dialog**: Updated table architecture/specifications and tracks instructions with a scrollable modal details list, Previous/Next record navigation, Close placement, and first/last boundary disabling.
 * **Simplified hidden-filter dialog**: Changed the modal to show every configured filter; Apply commits visible and hidden values, while Cancel restores the complete filter snapshot.
 * **Added hidden-filter dialog**: Updated table architecture/specifications and tracks instructions so hidden filterable columns move to a modal dialog opened by an `Action`-cell `filters` button, with Apply/Cancel and scrollable list behavior.
 * **Defined text prefix filters**: Updated the table architecture/specifications so free text filters use case-insensitive prefix matching after every accepted character while enumerated filters remain dropdown-based.

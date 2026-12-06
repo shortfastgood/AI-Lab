@@ -52,12 +52,12 @@ The JSON configuration is authoritative for:
 * the hidden-filter dialog with `filters`, `Apply`, and `Cancel`; it lists every configured filter;
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
-* the native details popover;
+* the modal details dialog with vertical scrolling, Previous, Next, and Close;
 * `pageSize: 20`;
 * client-side paging;
 * the `humanize-identifier` formatters.
 
-Treat the profile widths, page size, and popover choice as draft choices for this table. Revise them in `tracks-table.json`, regenerate the static artifacts, and update the review results when a different choice is approved.
+Treat the profile widths, page size, and details-dialog choice as draft choices for this table. Revise them in `tracks-table.json`, regenerate the static artifacts, and update the review results when a different choice is approved.
 
 ## HTML procedure
 
@@ -78,7 +78,10 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 15. When records exist, add a data row for each record in the current page.
 16. Add previous, page-status, and next controls for paging.
 17. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
-18. Render every configured field in configuration order inside the details description list.
+18. Open hidden fields in a modal details dialog with a vertical, scrollable label/value list.
+19. Put Previous and Next on the left and Close on the lower right of the dialog footer.
+20. Disable Previous for the first record and Next for the last record.
+21. Update the dialog title and field list when previous or next loads another record.
 
 ## CSS procedure
 
@@ -92,6 +95,7 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 8. Render row details only in the `Action` data cell of Compact and Medium because those profiles hide fields.
 9. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
 10. Test the hidden-filter dialog in Compact and Medium and restore hidden filters to the header when the column becomes visible.
+11. Test details-dialog scrolling and the Previous/Next boundary states.
 
 Do not add JavaScript width measurement or runtime Container Query generation.
 
@@ -114,6 +118,9 @@ The script must:
 * keep `pageSize` fixed at the designer-confirmed value;
 * announce result, error, and page status;
 * restore focus after closing details.
+* navigate previous/next records in the active filtered and sorted record set;
+* keep details content in a vertically scrollable modal list;
+* close details and restore focus to the originating action.
 
 The script must not:
 
@@ -162,7 +169,10 @@ Requirements:
 - Do not search from a numeric filter until it has been unchanged for at least two seconds.
 - Do not launch text or numeric searches concurrently; guard text updates and debounce numeric updates.
 - Keep the last valid numeric result visible for an illegal value and mark the control invalid with a red border.
-- Use a native popover for row details.
+- Use a native modal `<dialog>` for row details.
+- Show hidden fields in a vertical, scrollable label/value list.
+- Put Previous and Next on the left and Close at the lower right.
+- Disable Previous at the first record and Next at the last record.
 - Use client-side paging with the confirmed `pageSize` value.
 - Keep numeric alignment and configured text behavior.
 - Load all generated assets through local relative paths.
@@ -186,7 +196,9 @@ Test:
 * the longest representative value in every visible field;
 * 20-row paging, the final partial page, and an empty result;
 * invalid records with a missing configured field;
-* keyboard opening and closing of the details popover;
+* keyboard opening and closing of the hidden-column details dialog;
+* scrollbar visibility and scroll access when details content exceeds the viewport;
+* Previous and Next boundary disabling at the first and last record;
 * focus restoration, zoom, and increased text size;
 * no HTTP or external resource request while opened through `file:`.
 

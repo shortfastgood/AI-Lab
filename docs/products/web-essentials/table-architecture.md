@@ -118,6 +118,47 @@ The column `type` determines comparison:
 
 Sorting is applied to the filtered result set, then paging calculates the visible slice. Switching to another column starts in ascending order; repeating the active column reverses the direction. An invalid or missing sort value must not replace already displayed data.
 
+## Hidden-column details dialog
+
+When a profile hides one or more columns, a row's `Action` cell can open a modal details dialog for that record. The dialog presents the record title and the hidden field values as a vertical label/value list. It does not use the table's filter or sort controls as part of the record content.
+
+```html
+<dialog class="table-details-dialog" aria-labelledby="record-details-title">
+  <form method="dialog" class="table-details-form">
+    <h2 id="record-details-title">Article Number 20224</h2>
+
+    <div class="table-details-list">
+      <dl>
+        <div>
+          <dt>Section Type</dt>
+          <dd>Curve</dd>
+        </div>
+        <div>
+          <dt>Length MM</dt>
+          <dd>185.55</dd>
+        </div>
+      </dl>
+    </div>
+
+    <footer class="table-details-actions">
+      <div class="table-details-navigation">
+        <button type="button" name="previous" disabled>Previous</button>
+        <button type="button" name="next">Next</button>
+      </div>
+      <button type="submit" value="close">Close</button>
+    </footer>
+  </form>
+</dialog>
+```
+
+The details list is scrollable. It uses a maximum block size and `overflow-y: auto` so the browser shows a vertical scrollbar whenever its content exceeds the available dialog height. The detail controls remain outside or fixed at the bottom of the scrollable content so they do not disappear while the user scrolls.
+
+`Previous` and `Next` move through the complete ordered record set produced by the active filters and sort order. Page boundaries do not prevent navigation. `Previous` is disabled for the first record, and `Next` is disabled for the last record. Loading another record replaces the vertical field list and updates the modal title.
+
+`Close` is placed at the lower right of the dialog footer. `Previous` and `Next` are placed to its left. Closing or cancelling restores focus to the originating row action.
+
+The dialog is modal and traps keyboard focus. It can contain a scrollable list longer than the screen, but the user must be able to dismiss it without completing an edit.
+
 When the table has no records, render one empty row below the two header lines. The third line contains one empty cell for every configured column, including `Action`. It must not add placeholder text or a colspan. External status text may explain that the result set is empty, but the table's empty body row remains blank.
 
 For example:
@@ -366,7 +407,7 @@ A table may define:
 
 * no filter, one filter, or several filters;
 * no paging, client-side paging, or an approved server-side paging contract;
-* no row action, a popover for non-modal details, or a dialog for blocking or editable interaction;
+* no row action, a modal hidden-column details dialog, a popover for non-modal details, or a dialog for blocking or editable interaction;
 * formatters for identifiers, enum-like values, numbers, dates, or units.
 
 Each option belongs to the table configuration and its instructions. The shared architecture supplies the permitted interaction patterns, not one mandatory choice for every table.
