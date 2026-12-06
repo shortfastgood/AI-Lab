@@ -76,6 +76,16 @@ The final column on the right is named `Action`. Its second-row cell contains bu
 
 The `Action` column remains present in every profile when table-wide actions are configured. A wide profile can have an empty `Action` data cell when it declares no row-level action.
 
+The first header row renders a native sort button inside every data-column heading. The `Action` heading is static text and is never a sort control. The sort button uses `type="button"`, exposes the current direction through `aria-sort` on the heading, and changes between ascending and descending on repeated activation.
+
+The column `type` determines comparison:
+
+* `text`: compare normalized text in the current locale;
+* `numeric`: compare numeric values, treating the configured formatter as presentation only;
+* another documented type: use the instance-specific comparator declared in the configuration.
+
+Sorting is applied to the filtered result set, then paging calculates the visible slice. Switching to another column starts in ascending order; repeating the active column reverses the direction. An invalid or missing sort value must not replace already displayed data.
+
 When the table has no records, render one empty row below the two header lines. The third line contains one empty cell for every configured column, including `Action`. It must not add placeholder text or a colspan. External status text may explain that the result set is empty, but the table's empty body row remains blank.
 
 For example:

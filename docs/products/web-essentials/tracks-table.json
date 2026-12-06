@@ -204,6 +204,26 @@
     "mode": "client",
     "pageSize": 20
   },
+  "sorting": {
+    "mode": "client",
+    "defaultField": "article_number",
+    "defaultDirection": "ascending",
+    "sortableFields": [
+      "article_number",
+      "section_type",
+      "length_mm",
+      "angle_degrees",
+      "secondary_angle_degrees",
+      "material_code",
+      "scale",
+      "scale_ratio",
+      "gauge_mm",
+      "electrical_system"
+    ],
+    "excludedFields": [
+      "action"
+    ]
+  },
   "validation": {
     "rejectInvalidRecords": true,
     "requiredFields": "all-configured-columns"

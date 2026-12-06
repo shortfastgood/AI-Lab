@@ -49,6 +49,8 @@ The JSON configuration is authoritative for:
 * visible columns in each profile;
 * per-profile column widths and text behavior;
 * the `section_type` search filter;
+* the client-side alphabetical/numerical sort behavior;
+* `Action` as the final non-sortable column;
 * the native details popover;
 * `pageSize: 20`;
 * client-side paging;
@@ -60,16 +62,17 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 
 1. Add one `tracks-table-region` section after the intro.
 2. Keep the table caption and region heading descriptive.
-3. Generate the first `<thead>` row with the 10 column labels in configuration order.
-4. Use `Action` as the label of the last right-hand column.
-5. Generate the second `<thead>` row with the Section Type search filter below its data column.
-6. Put the Clear filters table-wide button in the second row of the `Action` column.
-7. Use the configured `column--*` class on matching heading and body cells.
-8. When no records match, add exactly one `<tbody>` row containing empty cells for all configured columns.
-9. When records exist, add a data row for each record in the current page.
-10. Add previous, page-status, and next controls for paging.
-11. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
-12. Render every configured field in configuration order inside the details description list.
+3. Generate the first `<thead>` row with the 10 data-column labels in configuration order.
+4. Render each data-column label as a native sort button.
+5. Use static text, not a button, for the final `Action` heading.
+6. Generate the second `<thead>` row with the Section Type search filter below its data column.
+7. Put the Clear filters table-wide button in the second row of the `Action` column.
+8. Use the configured `column--*` class on matching heading and body cells.
+9. When no records match, add exactly one `<tbody>` row containing empty cells for all configured columns.
+10. When records exist, add a data row for each record in the current page.
+11. Add previous, page-status, and next controls for paging.
+12. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
+13. Render every configured field in configuration order inside the details description list.
 
 ## CSS procedure
 
@@ -94,6 +97,11 @@ The script must:
 * embed or receive the approved records through a local static initialization path;
 * render rows, details, filters, and pages;
 * apply the Section Type filter with case-insensitive contains matching;
+* sort text fields alphabetically and numeric fields numerically;
+* reverse the active sort field when its heading button is repeated;
+* apply filters and sorting before paging;
+* preserve sort field and direction while changing pages;
+* reset to page 1 when sort field or direction changes;
 * reset to page 1 after a filter change;
 * show at most the designer-confirmed `pageSize` records per page;
 * keep `pageSize` fixed at the designer-confirmed value;
@@ -130,6 +138,10 @@ Requirements:
 - Propose 20 only as a draft. Reject every value below 10 and continue only after
   the designer confirms a value of at least 10.
 - Render the first header row as labels and the second header row as filters.
+- Render every data-column label as a native sort button; keep Action static.
+- Sort text fields alphabetically and numeric fields numerically.
+- Reverse direction on repeated activation of the active sort button.
+- Apply sorting after filtering and before client-side paging.
 - Put the Clear filters table-wide button in the second row of the Action column.
 - When no records match, render one third-line tbody row with empty cells.
 - Implement Compact, Medium, and Wide as static Container Queries.

@@ -123,6 +123,19 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * The first `<thead>` row `MUST` contain the configured column labels.
 * The second `<thead>` row `MUST` contain one filter control or an empty cell for every data column.
 * The last right-hand column `MUST` have the label `Action`.
+* Every data-column label in the first header row `MUST` be a native `<button type="button">` sort control.
+* The `Action` heading `MUST NOT` be a sort button.
+* Activating a new sort column `MUST` sort in ascending order first.
+* Activating the current sort column repeatedly `MUST` reverse between ascending and descending.
+* Text columns `MUST` use locale-aware alphabetical comparison.
+* Numeric columns `MUST` use numeric comparison rather than string comparison.
+* An instance-specific comparator `MUST` be documented in the table configuration or instructions.
+* Sorting `MUST` apply to filtered records before paging.
+* Repeated sort activation `MUST` return to the first page.
+* The active sort heading `SHOULD` expose `aria-sort="ascending"` or `aria-sort="descending"`.
+* An inactive sort heading `SHOULD` expose no active `aria-sort` value.
+* JavaScript `MUST` retain the sort field and direction for page changes.
+* An invalid or missing sort value `MUST NOT` replace valid already displayed data.
 * The second row of the `Action` column `MUST` contain table-wide action buttons.
 * The `Action` column `MUST` remain present in every profile when table-wide actions are configured.
 * A table-wide button `MUST` operate on the table as a whole; it `MUST NOT` act as a row-level action.
@@ -240,6 +253,7 @@ JavaScript `MUST NOT`:
 12. The shared architecture and specifications do not contain binding values for one table instance.
 13. The first header row shows labels, the second header row shows filters and table-wide actions, and an empty result shows one empty body row.
 14. A paged table has a designer-confirmed `pageSize` that is at least `10`.
+15. Every data-column heading activates sorting, the `Action` heading does not, repeated activation reverses direction, and sorting precedes paging.
 
 ## Open draft decisions
 
