@@ -5,7 +5,9 @@ description: Build dynamic web pages primarily with native CSS Grid, Container Q
 ---
 # Web Essentials
 
-Build dynamic web pages primarily with browser-native CSS features before adding custom code.
+Adopt a **Native Platform First** mindset instead of a JavaScript-first mindset: reach the goal with HTML first, CSS second, and the minimum necessary JavaScript only when the platform cannot provide the behavior directly. Use AI to help turn that strategy into reviewed HTML, CSS, and JavaScript artifacts, not to introduce runtime AI or replace native browser capabilities.
+
+Build dynamic web pages primarily with browser-native HTML and CSS features before adding custom code.
 
 The product overview prioritizes:
 

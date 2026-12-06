@@ -1,5 +1,8 @@
 # Product Update Log
 
+## 2026-12-06
+* **Defined Native Platform First**: Updated [Web Essentials](index.md) so the bundle overview shifts the developer mindset from JavaScript-first to HTML and CSS native-platform-first, with AI supporting reviewed implementation artifacts.
+
 ## 2026-12-05
 * **Defined progressive content strategy**: Expanded [Dynamic Content Handling](dynamic-content-handling.md) with the HTML-first, CSS-second, minimum-JavaScript-last implementation sequence.
 
