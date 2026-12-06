@@ -173,11 +173,47 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 
 * A table variant `MAY` declare zero, one, or multiple filters.
 * Each declared filter `MUST` name its field and native control type.
+* Each filter `MUST` declare `type: text` or `type: numeric`.
+* A text filter `MUST` use an editable text or search control unless `enumeration` is true.
+* A numeric filter `MUST` use a native numeric control or an enumerated numeric selector.
+* An enumerated filter `MUST` declare `enumeration: true`, accepted values, and an option sort order.
+* Filter configuration `MAY` declare native constraints, debounce time, match mode, or a custom validator.
 * A filter `MUST NOT` confuse a filter value with a missing record value.
 * Multiple filters `MUST` combine with logical conjunction unless the configuration declares another rule.
 * Filter changes `MUST` recalculate the filtered count and return to the first page when paging exists.
 * Resetting filters `MUST NOT` modify source records.
 * The interface `MUST` distinguish no matches from a loading or data failure.
+
+### Text filter behavior
+
+* A free text filter `MUST` use prefix matching: the record text `MUST` start with the complete current input.
+* Text prefix matching `MUST` be case-insensitive.
+* A text filter `MUST NOT` require exact equality.
+* A text filter `MUST` launch one filter update after each accepted character.
+* While a text filter update is running, it `MUST` prevent overlapping searches.
+* A text filter `SHOULD` temporarily lock or ignore input events for only the duration of the synchronous update.
+* A text filter `MUST NOT` clear or replace text that the user enters after the update begins.
+* The text filter `MUST` return to normal editing immediately after the update completes.
+
+### Numeric filter behavior
+
+* A numeric filter `MUST` wait at least two seconds after the latest edit before launching.
+* Additional edits `MUST` reset the two-second pause.
+* No numeric search `MUST` run while the debounce period is active.
+* Empty input `MUST` clear only that filter.
+* An illegal, malformed, out-of-range, or out-of-step numeric value `MUST NOT` launch a search.
+* An illegal numeric value `MUST` set `aria-invalid="true"` and a red control border.
+* A valid or empty numeric value `MUST` remove the invalid state.
+* The last valid result set `SHOULD` remain visible until a valid or cleared numeric search completes.
+
+### Enumeration behavior
+
+* An enumerated text or numeric filter `MUST` use a native `<select>`.
+* Enumeration options `MUST` be fixed by configuration or derived from approved runtime values.
+* Text enumeration options `MUST` be sorted alphabetically unless the configuration declares another reviewed order.
+* Numeric enumeration options `MUST` be sorted numerically.
+* An empty option `MUST` clear the enumeration filter.
+* Selecting an enum option `MUST` launch a valid filter update and return to the first page.
 
 ## Paging
 
@@ -254,6 +290,10 @@ JavaScript `MUST NOT`:
 13. The first header row shows labels, the second header row shows filters and table-wide actions, and an empty result shows one empty body row.
 14. A paged table has a designer-confirmed `pageSize` that is at least `10`.
 15. Every data-column heading activates sorting, the `Action` heading does not, repeated activation reverses direction, and sorting precedes paging.
+16. A text filter updates once per accepted character and cannot start overlapping updates.
+17. A numeric filter starts only after at least two seconds without an edit.
+18. An illegal numeric value leaves the previous valid result visible and gives the control a red invalid border.
+19. Text and numeric enum dropdown options appear in the configured alphabetical or numeric order.
 
 ## Open draft decisions
 

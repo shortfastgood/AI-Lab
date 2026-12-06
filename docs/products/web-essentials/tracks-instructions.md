@@ -48,7 +48,7 @@ The JSON configuration is authoritative for:
 * Compact, Medium, and Wide profile boundaries;
 * visible columns in each profile;
 * per-profile column widths and text behavior;
-* the `section_type` search filter;
+* the enumerated `section_type` text filter;
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
 * the native details popover;
@@ -65,7 +65,7 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 3. Generate the first `<thead>` row with the 10 data-column labels in configuration order.
 4. Render each data-column label as a native sort button.
 5. Use static text, not a button, for the final `Action` heading.
-6. Generate the second `<thead>` row with the Section Type search filter below its data column.
+6. Generate the second `<thead>` row with a Section Type `<select>` filter below its data column.
 7. Put the Clear filters table-wide button in the second row of the `Action` column.
 8. Use the configured `column--*` class on matching heading and body cells.
 9. When no records match, add exactly one `<tbody>` row containing empty cells for all configured columns.
@@ -96,7 +96,7 @@ The script must:
 * preserve `article_number` as row identity;
 * embed or receive the approved records through a local static initialization path;
 * render rows, details, filters, and pages;
-* apply the Section Type filter with case-insensitive contains matching;
+* apply exact case-insensitive matching for the Section Type enumeration;
 * sort text fields alphabetically and numeric fields numerically;
 * reverse the active sort field when its heading button is repeated;
 * apply filters and sorting before paging;
@@ -145,7 +145,13 @@ Requirements:
 - Put the Clear filters table-wide button in the second row of the Action column.
 - When no records match, render one third-line tbody row with empty cells.
 - Implement Compact, Medium, and Wide as static Container Queries.
-- Add only the configured Section Type search filter.
+- Add only the configured Section Type enumeration filter.
+- Sort all Section Type dropdown options alphabetically.
+- Keep Section Type as an enumerated select filter; do not turn it into free text.
+- If a future tracks field uses a free text filter, match case-insensitive prefixes after every accepted character.
+- Do not search from a numeric filter until it has been unchanged for at least two seconds.
+- Do not launch text or numeric searches concurrently; guard text updates and debounce numeric updates.
+- Keep the last valid numeric result visible for an illegal value and mark the control invalid with a red border.
 - Use a native popover for row details.
 - Use client-side paging with the confirmed `pageSize` value.
 - Keep numeric alignment and configured text behavior.

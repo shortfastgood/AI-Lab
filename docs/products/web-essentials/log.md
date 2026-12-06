@@ -1,9 +1,9 @@
 # Product Update Log
 
 ## 2026-12-06
+* **Defined text prefix filters**: Updated the table architecture/specifications so free text filters use case-insensitive prefix matching after every accepted character while enumerated filters remain dropdown-based.
+* **Added table filter behavior**: Updated shared table architecture/specifications and tracks configuration with text, numeric, and enumerated filter modes, 2-second numeric debounce, text reentrancy protection, invalid red borders, and ordered dropdown options.
 * **Added table sorting**: Updated shared table architecture/specifications and tracks instance instructions with clickable data-column labels, ascending/descending reversal, text/numeric comparison, paging order, and a non-sortable `Action` heading.
-
-## 2026-12-06
 * **Specified table header and empty state**: Updated shared table architecture/specifications and the tracks configuration/instructions for a labels row, a filter row, a final `Action` column, an empty 3-line result state, and a designer-confirmed page size of at least 10.
 * **Defined Native Platform First**: Updated [Web Essentials](index.md) so the bundle overview shifts the developer mindset from JavaScript-first to HTML and CSS native-platform-first, with AI supporting reviewed implementation artifacts.
 

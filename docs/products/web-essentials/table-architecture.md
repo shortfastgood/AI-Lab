@@ -125,6 +125,77 @@ For example:
 
 The empty row is generated only when the filtered result set contains no records. It is removed when at least one record is available. Profile CSS can hide a configured data column, but the shared HTML source still keeps the same logical column order.
 
+## Filter controls and update behavior
+
+Every configured filter belongs to one of these controls:
+
+* **Text search**: an editable `<input type="search">` that starts a filter after each accepted character;
+* **Numeric input**: an `<input type="number">` that starts a filter after a 2-second pause in editing;
+* **Text enumeration**: a `<select>` containing a finite set of text values;
+* **Numeric enumeration**: a `<select>` containing a finite set of numeric values.
+
+Text and numeric filter fields can use enumerations. An enumerated filter uses a dropdown instead of free text or free number entry.
+
+The filter configuration can declare:
+
+```json
+{
+  "field": "section_type",
+  "label": "Section Type",
+  "type": "text",
+  "control": "select",
+  "enumeration": true,
+  "enumValues": [
+    { "value": "buffer_stop_track", "label": "Buffer Stop Track" },
+    { "value": "connector", "label": "Connector" },
+    { "value": "curve", "label": "Curve" }
+  ],
+  "enumSort": "alphabetical",
+  "match": "exact"
+}
+```
+
+An enumeration defines both the accepted values and their labels. If the configuration provides raw values only, AI can derive display labels with the same deterministic label rule used by the column. Dropdown options must be sorted according to `enumSort`: `alphabetical` for text labels or `numeric` for numeric values.
+
+### Text filters
+
+A free text filter does not require exact or full-value matching. It keeps only records whose displayed or indexed text value starts with the complete current input, using case-insensitive comparison.
+
+For example, `c` matches `Connector`, `Curve`, and `Crossing`; `cu` narrows that result to `Curve`; adding `t` narrows it further only if a later value begins with `cut`. The update is reentrant-safe:
+
+1. capture the current input value;
+2. mark the filter update as busy;
+3. temporarily prevent a second filter from starting while the first update is running;
+4. filter and render the result once;
+5. unlock the control and retain normal editing.
+
+The control `SHOULD` be temporarily `readOnly` or otherwise ignore new input events only for the duration of the synchronous update. It must not launch overlapping text searches or replace the user's current input. Additional input remains available immediately after the update completes.
+
+### Numeric filters
+
+A numeric filter starts only after the user stops changing the value for at least two seconds. It must use the configured valid range and native numeric constraints. While the debounce period is active, no search is launched.
+
+If the value is empty, the filter clears only that field and includes all values. If the value is illegal, the filter does not launch:
+
+* set `aria-invalid="true"` on the control;
+* add or retain a red invalid border;
+* keep the last valid result set visible;
+* remove the invalid state after a valid or empty value is entered.
+
+The numeric filter may use a minimum, maximum, step, integer requirement, or application-specific validator. A value that passes JavaScript validation but is outside a native constraint is invalid.
+
+For example, the invalid state can use the existing semantic danger token:
+
+```css
+.table-filter-control[aria-invalid="true"] {
+  border: 2px solid var(--color-danger);
+}
+```
+
+### Enumerations
+
+A text or numeric field with an enumeration uses `<select>` instead of free entry. The empty option clears that filter. Options are sorted with locale-aware text comparison or numeric comparison according to `enumSort`. Selecting an option is a valid filter update and should return the table to page one.
+
 ## Instance configuration
 
 `<table-name>-table.json` is the table's design configuration. Its root is an object so one file can describe a complete variant. It contains the table identity, record model, columns, profiles, optional interactions, formatting, and generated output names.

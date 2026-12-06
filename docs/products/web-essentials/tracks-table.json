@@ -175,8 +175,22 @@
     {
       "field": "section_type",
       "label": "Section Type",
-      "control": "search",
-      "match": "contains",
+      "type": "text",
+      "control": "select",
+      "enumeration": true,
+      "enumValues": [
+        { "value": "buffer_stop_track", "label": "Buffer Stop Track" },
+        { "value": "connector", "label": "Connector" },
+        { "value": "crossing", "label": "Crossing" },
+        { "value": "curve", "label": "Curve" },
+        { "value": "straight", "label": "Straight" },
+        { "value": "switching_track", "label": "Switching Track" },
+        { "value": "transition", "label": "Transition" },
+        { "value": "turnout", "label": "Turnout" },
+        { "value": "uncoupling_track", "label": "Uncoupling Track" }
+      ],
+      "enumSort": "alphabetical",
+      "match": "exact",
       "caseSensitive": false
     }
   ],
