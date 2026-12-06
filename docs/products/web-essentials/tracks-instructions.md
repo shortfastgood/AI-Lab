@@ -49,6 +49,7 @@ The JSON configuration is authoritative for:
 * visible columns in each profile;
 * per-profile column widths and text behavior;
 * the enumerated `section_type` text filter;
+* the hidden-filter dialog with `filters`, `Apply`, and `Cancel`; it lists every configured filter;
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
 * the native details popover;
@@ -67,12 +68,17 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 5. Use static text, not a button, for the final `Action` heading.
 6. Generate the second `<thead>` row with a Section Type `<select>` filter below its data column.
 7. Put the Clear filters table-wide button in the second row of the `Action` column.
-8. Use the configured `column--*` class on matching heading and body cells.
-9. When no records match, add exactly one `<tbody>` row containing empty cells for all configured columns.
-10. When records exist, add a data row for each record in the current page.
-11. Add previous, page-status, and next controls for paging.
-12. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
-13. Render every configured field in configuration order inside the details description list.
+8. In Compact or another profile that hides filterable columns, replace hidden controls with one `filters` button in the second row of `Action`.
+9. Open a modal `<dialog>` from the `filters` button.
+10. List every configured filter as a vertical label/control row, including filters already visible in the header.
+11. Give the filter list a maximum block size and `overflow-y: auto` when it may exceed the viewport.
+12. Add `Apply` and `Cancel` after the filter list.
+13. Use the configured `column--*` class on matching heading and body cells.
+14. When no records match, add exactly one `<tbody>` row containing empty cells for all configured columns.
+15. When records exist, add a data row for each record in the current page.
+16. Add previous, page-status, and next controls for paging.
+17. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
+18. Render every configured field in configuration order inside the details description list.
 
 ## CSS procedure
 
@@ -85,6 +91,7 @@ Treat the profile widths, page size, and popover choice as draft choices for thi
 7. Keep the `Action` column visible in every profile because it contains the Clear filters table-wide action.
 8. Render row details only in the `Action` data cell of Compact and Medium because those profiles hide fields.
 9. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
+10. Test the hidden-filter dialog in Compact and Medium and restore hidden filters to the header when the column becomes visible.
 
 Do not add JavaScript width measurement or runtime Container Query generation.
 
@@ -143,6 +150,9 @@ Requirements:
 - Reverse direction on repeated activation of the active sort button.
 - Apply sorting after filtering and before client-side paging.
 - Put the Clear filters table-wide button in the second row of the Action column.
+- Put a filters button in Action when the active profile hides filterable columns.
+- Open all configured filters in a modal dialog with a scrollable vertical list.
+- Apply commits every dialog value, visible or hidden; Cancel restores every active filter value.
 - When no records match, render one third-line tbody row with empty cells.
 - Implement Compact, Medium, and Wide as static Container Queries.
 - Add only the configured Section Type enumeration filter.

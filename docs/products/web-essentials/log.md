@@ -1,6 +1,8 @@
 # Product Update Log
 
 ## 2026-12-06
+* **Simplified hidden-filter dialog**: Changed the modal to show every configured filter; Apply commits visible and hidden values, while Cancel restores the complete filter snapshot.
+* **Added hidden-filter dialog**: Updated table architecture/specifications and tracks instructions so hidden filterable columns move to a modal dialog opened by an `Action`-cell `filters` button, with Apply/Cancel and scrollable list behavior.
 * **Defined text prefix filters**: Updated the table architecture/specifications so free text filters use case-insensitive prefix matching after every accepted character while enumerated filters remain dropdown-based.
 * **Added table filter behavior**: Updated shared table architecture/specifications and tracks configuration with text, numeric, and enumerated filter modes, 2-second numeric debounce, text reentrancy protection, invalid red borders, and ordered dropdown options.
 * **Added table sorting**: Updated shared table architecture/specifications and tracks instance instructions with clickable data-column labels, ascending/descending reversal, text/numeric comparison, paging order, and a non-sortable `Action` heading.

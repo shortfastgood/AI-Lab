@@ -194,6 +194,14 @@
       "caseSensitive": false
     }
   ],
+  "hiddenFilterDialog": {
+    "triggerLabel": "filters",
+    "title": "Filters",
+    "applyLabel": "Apply",
+    "cancelLabel": "Cancel",
+    "maxListHeight": "60vh",
+    "includeAllConfiguredFilters": true
+  },
   "tableActions": [
     {
       "name": "clearFilters",

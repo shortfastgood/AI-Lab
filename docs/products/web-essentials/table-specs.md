@@ -138,6 +138,18 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * An invalid or missing sort value `MUST NOT` replace valid already displayed data.
 * The second row of the `Action` column `MUST` contain table-wide action buttons.
 * The `Action` column `MUST` remain present in every profile when table-wide actions are configured.
+* In a profile that hides filterable columns, the second-row `Action` cell `MUST` contain a button labeled `filters`.
+* The `filters` button `MUST` open a native modal `<dialog>`.
+* The dialog `MUST` include every configured filter, both visible and hidden by the active profile.
+* The dialog `MUST` display each configured column label and filter control as a vertical label/control row.
+* The filter list `MUST` use `max-block-size` and `overflow-y: auto` when it can exceed the dialog viewport.
+* The dialog `MUST` provide `Apply` and `Cancel` controls after the filter list.
+* `Apply` `MUST` commit all dialog-local values to the complete active table filter state.
+* `Cancel` `MUST` discard all dialog-local values and restore the complete snapshot of active table filter values.
+* Opening the dialog `MUST` preserve current filter values and trap focus within the modal.
+* Closing or cancelling the dialog `MUST` restore focus to the `filters` button.
+* Invalid dialog numeric values `MUST` keep the dialog open and show `aria-invalid="true"` with a red border.
+* A hidden filter `MUST` remain available in the dialog and return to its normal second-header filter cell when the column becomes visible.
 * A table-wide button `MUST` operate on the table as a whole; it `MUST NOT` act as a row-level action.
 * A row-level action `MUST` be rendered in the `Action` data cell of that row.
 * Every profile `MUST` use the same logical column order in the generated source.
@@ -294,6 +306,8 @@ JavaScript `MUST NOT`:
 17. A numeric filter starts only after at least two seconds without an edit.
 18. An illegal numeric value leaves the previous valid result visible and gives the control a red invalid border.
 19. Text and numeric enum dropdown options appear in the configured alphabetical or numeric order.
+20. Hidden filterable columns appear only in a modal filter dialog and return to the header when visible.
+21. The hidden-filter dialog has a scrollable list and working Apply and Cancel actions.
 
 ## Open draft decisions
 

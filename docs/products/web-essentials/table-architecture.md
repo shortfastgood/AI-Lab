@@ -76,6 +76,38 @@ The final column on the right is named `Action`. Its second-row cell contains bu
 
 The `Action` column remains present in every profile when table-wide actions are configured. A wide profile can have an empty `Action` data cell when it declares no row-level action.
 
+When a profile hides one or more filterable columns, their second-row filter controls are not shown in the table header. The second-row `Action` cell contains a native button labeled `filters`. Activating it opens a modal `<dialog>` that contains every configured filter, regardless of whether that filter is currently visible in the table header.
+
+The modal has one form row for each configured filterable column. Each row combines the column label and the same native control defined in the table configuration:
+
+```html
+<dialog class="table-filter-dialog" aria-labelledby="table-filter-dialog-title">
+  <form method="dialog" class="table-filter-form">
+    <h2 id="table-filter-dialog-title">Filters</h2>
+
+    <div class="table-filter-list">
+      <label>
+        <span>Section Type</span>
+        <select name="section_type">
+          <option value="">All</option>
+        </select>
+      </label>
+    </div>
+
+    <footer class="table-filter-actions">
+      <button type="submit" value="apply">Apply</button>
+      <button type="submit" value="cancel">Cancel</button>
+    </footer>
+  </form>
+</dialog>
+```
+
+The list is vertical and independent of the table profile. If it exceeds the available dialog height, the scrollable list must use an explicit scrollbar, maximum block size, and overflow scrolling. The Apply action commits all dialog-local values to the table, including values for visible and hidden filter columns. The Cancel action discards dialog-local changes and restores the complete snapshot of active filter values.
+
+Opening the dialog must preserve the current filter values and make the dialog the modal focus boundary. Closing or cancelling must restore focus to the `filters` button. Submitting invalid numeric values must keep the dialog open and mark the invalid control with `aria-invalid="true"` and a red border.
+
+No filter is permanently removed from the table state. Visible filters remain in the header, hidden filters remain available in the dialog, and both sets participate in Apply and Cancel.
+
 The first header row renders a native sort button inside every data-column heading. The `Action` heading is static text and is never a sort control. The sort button uses `type="button"`, exposes the current direction through `aria-sort` on the heading, and changes between ascending and descending on repeated activation.
 
 The column `type` determines comparison:
