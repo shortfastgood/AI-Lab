@@ -7,8 +7,17 @@
   "recordIdField": "article_number",
   "data": {
     "recordFormat": "flat-json-array",
-    "runtimeDelivery": "embedded-static",
-    "sourceStatus": "approved-local-dataset-required",
+    "runtimeDelivery": "user-selected-json-files",
+    "storage": "browser-memory",
+    "initialRecords": "empty",
+    "loadMode": "replace",
+    "mergeMode": "single-list",
+    "multipleFiles": true,
+    "atomicLoad": true,
+    "duplicateRecordId": "reject",
+    "saveScope": "all-memory-records",
+    "suggestedSaveName": "tracks-data.json",
+    "sourceStatus": "user-selected-at-runtime",
     "provenance": {
       "resource": "https://github.com/shortfastgood/Hobby-Railway/blob/8157bb9251901aefccb17f79ead19f8b56d38d89/data/tracks/maerklin-c-tracks.json",
       "revision": "8157bb9251901aefccb17f79ead19f8b56d38d89",
@@ -26,7 +35,8 @@
   "actionColumnLabel": "Action",
   "artifacts": {
     "stylesheet": "tracks-table-styles.css",
-    "script": "tracks-table-code.js"
+    "script": "tracks-table-code.js",
+    "configuration": "tracks-table.json"
   },
   "columns": [
     {
@@ -204,11 +214,28 @@
   },
   "tableActions": [
     {
-      "name": "clearFilters",
-      "label": "Clear filters",
-      "control": "button"
+      "name": "load",
+      "label": "Load",
+      "control": "button",
+      "fileMode": "open-multiple-json"
+    },
+    {
+      "name": "save",
+      "label": "Save",
+      "control": "button",
+      "fileMode": "save-json"
+    },
+    {
+      "name": "clear",
+      "label": "Clear",
+      "control": "button",
+      "scope": "all-memory-records"
     }
   ],
+  "dataErrorDialog": {
+    "title": "Tracks Data Error",
+    "closeLabel": "Close"
+  },
   "actions": [
     {
       "name": "details",
@@ -256,7 +283,9 @@
   },
   "validation": {
     "rejectInvalidRecords": true,
-    "requiredFields": "all-configured-columns"
+    "requiredFields": "all-configured-columns",
+    "rejectDuplicateRecordIds": true,
+    "atomicLoad": true
   },
   "representativeRecords": [
     {
@@ -275,8 +304,8 @@
   "assumptions": [
     "The 40rem and 72rem profile boundaries are a draft for the tracks page.",
     "The pageSize value of 20 is a draft table-specific choice. It requires designer confirmation and must remain at least 10.",
-    "The table header has the data labels in the first row and native filters plus the Clear filters table action in the second row.",
+    "The table header has the data labels in the first row and the Load, Save, Clear, and contextual filters actions in the second row.",
     "The details presentation uses a native modal dialog with hidden fields, vertical scrolling, Previous, Next, and Close.",
-    "Complete approved runtime records must be supplied from a local authoring source before implementation."
+    "Runtime records start empty and are supplied by the user through one or more selected JSON files."
   ]
 }

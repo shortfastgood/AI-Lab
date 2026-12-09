@@ -19,9 +19,9 @@ The architecture and these specifications describe common rules and supported va
 
 * [Responsive Table Architecture](table-architecture.md) and this document `MUST` contain shared concepts, variants, and requirements rather than one binding table design.
 * One application `MAY` contain multiple responsive table variants.
-* Every concrete table `MUST` have one `<table-name>-table.json` design configuration.
+* Every concrete table `MUST` have one `<table-name>-table.json` design and runtime-validation configuration.
 * Every concrete table `MUST` have one `<table-name>-instructions.md` file that explains how to apply its configuration.
-* A table's design configuration `MUST NOT` be mixed into the shared architecture or shared specifications.
+* A table's instance configuration `MUST NOT` be mixed into the shared architecture or shared specifications.
 * Table-specific prompt text `MUST` be placed in `<table-name>-instructions.md`, not in the shared specifications.
 * The tracks table `MUST` use [tracks-table.json](tracks-table.json) and [tracks-instructions.md](tracks-instructions.md).
 
@@ -41,7 +41,7 @@ The architecture and these specifications describe common rules and supported va
 
 ## Configuration contract
 
-The table design configuration `MUST` be named `<table-name>-table.json` and `MUST` contain a JSON object at its root.
+The table design and runtime-validation configuration `MUST` be named `<table-name>-table.json` and `MUST` contain a JSON object at its root.
 
 The root `MUST` contain:
 
@@ -62,6 +62,8 @@ The configuration `SHOULD` declare:
 * `tableActions`;
 * `formatting`;
 * runtime data delivery and provenance;
+* data merge and duplicate-ID policy;
+* a data-error dialog;
 * representative records;
 * unresolved assumptions.
 
@@ -84,7 +86,9 @@ Each `profiles` entry `MUST` contain:
 
 Every configured column `MUST` appear in at least one profile. The configuration order `MUST` define logical column order. The first identifier `MAY` be the first column, but the declared `recordIdField` remains authoritative.
 
-The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret the design configuration at runtime. A configuration change `MUST` require regeneration and revalidation.
+The application `MUST` copy the table JSON beside its runtime assets and use the copied file as the runtime validation contract. Under HTTP(S), the application `MAY` read that file with one local same-origin request. Under `file:`, the application `MAY` use an exactly equivalent generated JSON snapshot embedded in the page because sibling-file fetch behavior is not portable. The runtime `MUST NOT` use the configuration to generate HTML, CSS, profiles, or Container Queries.
+
+A configuration change `MUST` require regeneration, validation-contract review, and update of any embedded `file:` snapshot.
 
 ## Static responsive behavior
 
@@ -108,6 +112,7 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * Table HTML `MUST` be inserted directly inside the page `<main>`, after the page's intro section.
 * Each table `MUST` use one local stylesheet named `<table-name>-table-styles.css`.
 * A table that needs JavaScript `MUST` use one local script named `<table-name>-table-code.js`.
+* A table that accepts user data files `MUST` copy `<table-name>-table.json` beside the runtime page assets.
 * The shared stylesheet `MUST` load before table stylesheets.
 * Shared `app.js` `MUST` load before a table script that depends on shared behavior.
 * Component scripts `SHOULD` load with `defer`.
@@ -136,7 +141,9 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * An inactive sort heading `SHOULD` expose no active `aria-sort` value.
 * JavaScript `MUST` retain the sort field and direction for page changes.
 * An invalid or missing sort value `MUST NOT` replace valid already displayed data.
-* The second row of the `Action` column `MUST` contain table-wide action buttons.
+* The second row of the `Action` column `MUST` contain `Load`, `Save`, and `Clear` buttons for a file-backed table.
+* A file-backed table `MUST` declare `Load`, `Save`, and `Clear` in `tableActions`.
+* `Clear` `MUST` mean clearing table data; it `MUST NOT` be presented as a filter reset.
 * The `Action` column `MUST` remain present in every profile when table-wide actions are configured.
 * In a profile that hides filterable columns, the second-row `Action` cell `MUST` contain a button labeled `filters`.
 * The `filters` button `MUST` open a native modal `<dialog>`.
@@ -169,7 +176,37 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 * A record missing a required mapped property `MUST` be rejected as invalid data.
 * Runtime values `MUST NOT` be treated as trusted HTML.
 * A data update error `MUST NOT` replace valid data already displayed.
-* A file-based application `MAY` embed reviewed static records in generated local HTML or JavaScript to avoid `fetch()` under `file:`.
+* A table with `Load` `MUST` begin with the configured initial collection, normally an empty in-memory list.
+* Filtering, sorting, refresh, details navigation, and paging `MUST` read from one authoritative in-memory record list.
+* These operations `MUST NOT` reread user data files for each result update.
+* Data records `MUST NOT` be persisted automatically.
+* Reloading the page `MUST` restore only the declared initial state, not unsaved in-memory records.
+
+## Load, Save, Clear, and errors
+
+* The `Load` button `MUST` open a native file chooser after user activation.
+* Cancelling Load or Save `MUST` be treated as a normal user action and `MUST NOT` clear memory, show an error, or change the table.
+* The Load chooser `MUST` accept JSON files and `MUST` allow multiple-file selection.
+* The application `SHOULD` use `showOpenFilePicker({ multiple: true })` when available and an `<input type="file" multiple>` fallback otherwise.
+* Every selected file `MUST` contain a top-level JSON array.
+* Every selected file and record `MUST` be validated before any new records are committed.
+* Multiple selected arrays `MUST` be consolidated into one record list in picker and file order.
+* The normal Load mode `MUST` replace the existing in-memory list only after the complete selected batch is valid.
+* A failed multi-file load `MUST` leave the previous table and in-memory records unchanged.
+* Duplicate `recordIdField` values across the merged list `MUST` be rejected unless the instance declares another reviewed merge policy.
+* A valid Load `MUST` reset paging to page one and rerender the table from the new list.
+* The `Save` button `MUST` serialize the complete in-memory list as a JSON array, independent of active filters, sort, or current page.
+* The application `SHOULD` use `showSaveFilePicker()` when available and a JSON `Blob` plus `<a download>` fallback otherwise.
+* Save `SHOULD` use a table-specific suggested filename.
+* A Save failure `MUST` leave memory and the table unchanged.
+* The `Clear` button `MUST` empty the in-memory list and rendered data rows.
+* Clear `MUST` close row details and reset paging to page one.
+* Clear `MUST NOT` delete or modify any source file.
+* Clear `SHOULD` disable Save when no records remain.
+* File parsing, read, validation, configuration, and save errors `MUST` be shown in a modal human-readable dialog.
+* The error dialog `MUST` identify the file and, when available, the one-based record and field.
+* The error dialog `MUST NOT` expose raw stack traces or unhandled exception text.
+* A load or save error `MUST` be announced accessibly and `MUST` restore focus to the initiating button after the error dialog closes.
 
 ## Label and value formatting
 
@@ -275,6 +312,10 @@ The generated HTML, CSS, and JavaScript `MUST NOT` fetch, parse, or interpret th
 
 JavaScript `MAY`:
 
+* load the copied local table JSON once as a runtime validation contract;
+* open Load and Save native file dialogs;
+* retain user records in browser memory;
+* read, parse, merge, validate, serialize, and clear user records;
 * validate records;
 * render rows and details;
 * apply filters and calculate pages;
@@ -284,10 +325,11 @@ JavaScript `MAY`:
 
 JavaScript `MUST NOT`:
 
-* fetch or parse `<table-name>-table.json`;
 * infer profile widths or column visibility from rendered content;
 * move columns at runtime;
 * generate responsive rules at runtime;
+* use `<table-name>-table.json` to generate layout or CSS;
+* fetch a remote validation contract or data file;
 * depend on a reactive framework for a table unless a separate architecture decision approves it.
 
 ## Instance instructions and AI controls
@@ -311,8 +353,8 @@ JavaScript `MUST NOT`:
 7. Declared filters, paging, actions, and details behave according to the instance instructions.
 8. Details, when present, preserve logical field order and restore focus.
 9. The table has no runtime dependency on AI or a remote library.
-10. The delivered application contains no request for `<table-name>-table.json`.
-11. Changing an instance configuration and following its instructions changes only the reviewed static artifacts for that table.
+10. The application uses one local `<table-name>-table.json` contract, or its exact generated `file:` snapshot, to validate user-selected data without a remote dependency.
+11. Changing an instance configuration updates only the reviewed static artifacts, runtime validation contract, and optional `file:` snapshot for that table.
 12. The shared architecture and specifications do not contain binding values for one table instance.
 13. The first header row shows labels, the second header row shows filters and table-wide actions, and an empty result shows one empty body row.
 14. A paged table has a designer-confirmed `pageSize` that is at least `10`.
@@ -321,13 +363,16 @@ JavaScript `MUST NOT`:
 17. A numeric filter starts only after at least two seconds without an edit.
 18. An illegal numeric value leaves the previous valid result visible and gives the control a red invalid border.
 19. Text and numeric enum dropdown options appear in the configured alphabetical or numeric order.
-20. Hidden filterable columns appear only in a modal filter dialog and return to the header when visible.
-21. The hidden-filter dialog has a scrollable list and working Apply and Cancel actions.
+20. When a profile hides filterable columns, the table exposes one `filters` dialog that contains every configured filter.
+21. The filter dialog has a scrollable list and working Apply and Cancel actions that update or restore the complete filter state.
 22. Hidden-column details use a modal vertical list with Previous/Next/Close controls and correct record boundaries.
+23. Load accepts multiple JSON files atomically and consolidates valid arrays into one in-memory list.
+24. Save exports the complete in-memory list, while Clear empties memory and the rendered rows.
+25. File, parsing, and validation failures appear in a readable modal dialog and leave prior valid data unchanged.
 
 ## Open draft decisions
 
 * define which additional column types and formatters the shared implementation will support;
-* decide whether generated-table manifests are needed for traceability without runtime loading;
+* decide whether generated table manifests are needed in addition to the copied runtime validation JSON;
 * decide when a static fallback is required for JavaScript-rendered data;
 * approve additional profile or interaction variants as applications require them.

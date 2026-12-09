@@ -1,11 +1,11 @@
 ---
 type: Product Architecture
 title: Responsive Table Architecture
-description: Shared architecture for multiple static, table-specific responsive variants with authoring-time configuration.
+description: Shared architecture for static table variants with local JSON validation, in-memory data, and file operations.
 status: draft
 generated:
   by: process:llmwiki-maintenance
-  at: "2026-12-02T16:23:50.274+01:00"
+  at: "2026-12-08T15:18:07.919+01:00"
 ---
 # Responsive Table Architecture
 
@@ -23,7 +23,9 @@ The first table variant is the tracks table:
 * [Tracks table configuration](tracks-table.json)
 * [Tracks table instructions](tracks-instructions.md)
 
-The configuration is an authoring input. The delivered browser application must use generated, static HTML, CSS, and JavaScript; it must not fetch or interpret `<table-name>-table.json` at runtime.
+The configuration has two responsibilities. It remains the design input for generated, static HTML and CSS, and it becomes the local runtime contract for validating data files. The delivered application copies `<table-name>-table.json` beside its page assets and loads that local copy during initialization.
+
+Runtime use is deliberately narrow: JavaScript reads the record identifier, required fields, declared types, validation rules, and file-operation settings. It does not reconstruct layout, create Container Queries, or change column visibility from the configuration. Those concerns remain generated and static.
 
 ## Shared model and table variants
 
@@ -36,7 +38,7 @@ A responsive table variant declares:
 * table-specific widths and text treatment;
 * optional filters, row actions, details, and paging;
 * the runtime record identifier;
-* the local output files for HTML, CSS, and JavaScript.
+* the local output files for HTML, CSS, JavaScript, and the runtime validation JSON.
 
 The following three-profile model is the default variant, not a universal requirement:
 
@@ -72,7 +74,7 @@ The standard table header has two lines:
 1. The first `<thead>` row contains the visible column labels.
 2. The second `<thead>` row contains one filter control for each filterable data column. A data column without a filter has an empty filter cell.
 
-The final column on the right is named `Action`. Its second-row cell contains buttons that operate on the whole table, such as clearing filters or refreshing the record set. Row-level actions belong in the `Action` data cells of the `<tbody>`, not in the filter row.
+The final column on the right is named `Action`. Its second-row cell contains the table-wide data buttons `Load`, `Save`, and `Clear`. It can also contain the `filters` trigger when the active profile hides filterable columns. Row-level actions belong in the `Action` data cells of the `<tbody>`, not in the filter row.
 
 The `Action` column remains present in every profile when table-wide actions are configured. A wide profile can have an empty `Action` data cell when it declares no row-level action.
 
@@ -181,7 +183,9 @@ For example:
         </select>
       </td>
       <td>
-        <button type="button" name="clearFilters">Clear filters</button>
+        <button type="button" name="loadData">Load</button>
+        <button type="button" name="saveData">Save</button>
+        <button type="button" name="clearData">Clear</button>
       </td>
     </tr>
   </thead>
@@ -271,7 +275,7 @@ A text or numeric field with an enumeration uses `<select>` instead of free entr
 
 ## Instance configuration
 
-`<table-name>-table.json` is the table's design configuration. Its root is an object so one file can describe a complete variant. It contains the table identity, record model, columns, profiles, optional interactions, formatting, and generated output names.
+`<table-name>-table.json` is the table's design and runtime-validation configuration. Its root is an object so one file can describe a complete variant. It contains the table identity, record model, columns, profiles, file-operation policy, optional interactions, formatting, and generated output names.
 
 A concise structural example is:
 
@@ -280,6 +284,14 @@ A concise structural example is:
   "schemaVersion": 1,
   "name": "example",
   "recordIdField": "record_id",
+  "data": {
+    "recordFormat": "flat-json-array",
+    "runtimeDelivery": "user-selected-json-files",
+    "storage": "browser-memory",
+    "loadMode": "replace",
+    "mergeMode": "single-list",
+    "duplicateRecordId": "reject"
+  },
   "columns": [
     {
       "field": "record_id",
@@ -298,19 +310,99 @@ A concise structural example is:
   "filters": [],
   "actions": [],
   "actionColumnLabel": "Action",
-  "tableActions": [],
+  "tableActions": [
+    { "name": "load", "label": "Load", "control": "button" },
+    { "name": "save", "label": "Save", "control": "button" },
+    { "name": "clear", "label": "Clear", "control": "button" }
+  ],
+  "dataErrorDialog": {
+    "title": "Table Data Error",
+    "closeLabel": "Close"
+  },
   "paging": {
     "mode": "none"
   },
   "artifacts": {
     "htmlTarget": "example.html",
     "stylesheet": "example-table-styles.css",
-    "script": "example-table-code.js"
+    "script": "example-table-code.js",
+    "configuration": "example-table.json"
   }
 }
 ```
 
 The schema can gain fields when a table variant needs a documented capability. Unknown visual or interaction requirements must be explained in the paired `<table-name>-instructions.md`; they must not be inferred from sample values.
+
+## In-memory data and file operations
+
+The table has one authoritative in-memory collection named `records`. Initialization starts with an empty collection unless the page explicitly defines another reviewed source. Refresh, filter, sort, details navigation, paging, and Save derive from `records`; they do not reread a data file.
+
+The `Load`, `Save`, and `Clear` controls operate as follows:
+
+* **Load** opens the operating system's file chooser, allows one or more JSON files, reads them, validates them, and replaces `records` with one merged list after the complete batch succeeds.
+* **Save** serializes all records in memory, not only the current filter or page, and lets the user choose a JSON output file.
+* **Clear** empties `records`, clears the rendered body, closes row details, and resets paging to page one. It does not delete or modify any source file.
+
+Load is atomic. The previous `records` value remains available until every selected file has parsed and passed validation. If any file fails, the table shows one human-readable modal error and keeps the previous data unchanged.
+
+Each selected file must contain one top-level flat JSON array. Load reads arrays in picker order and appends them to one new list. The list is committed as a whole. A duplicate `recordIdField` across selected files is a validation error unless the table configuration declares another reviewed merge policy.
+
+Runtime loading does not persist records automatically. A page reload returns the table to its declared initial state. Save is the explicit way to create a durable local file.
+
+### Local configuration loading
+
+The generated application copies `<table-name>-table.json` into the local runtime assets. The script reads that local configuration once during table initialization and validates each selected data file against it.
+
+On HTTP(S), the script can read the copied JSON with one local same-origin request. On direct `file:` pages, where browser file fetch behavior is not reliably portable, the build or AI-generated artifact includes an exact local snapshot of the same JSON as a non-executable JSON script block:
+
+```html
+<script type="application/json" id="example-table-configuration">
+  {"schemaVersion":1,"name":"example","recordIdField":"record_id","columns":[{"field":"record_id","label":"Record ID","type":"text"}],"profiles":[{"name":"compact","minWidth":"0rem","maxWidth":null,"visibleColumns":["record_id"]}]}
+</script>
+```
+
+The embedded snapshot and copied JSON file must be generated from the same source. The runtime can use the embedded snapshot in `file:` mode and the copied JSON in HTTP(S) mode. Neither mode reconstructs profiles or CSS at runtime.
+
+### Native file dialogs
+
+Prefer the browser File System Access API when it is available:
+
+* `showOpenFilePicker({ multiple: true })` for Load;
+* `showSaveFilePicker()` for Save.
+
+Use native `<input type="file" multiple accept=".json,application/json">` as the Load fallback. Use a JSON `Blob` and an `<a download>` fallback for Save. The fallback may use the browser's standard download prompt instead of the File System Access save dialog.
+
+These calls require a user activation. They do not need a server, package, framework, or external service.
+
+Cancelling either file picker is a normal user action. It does not clear memory, rerender with empty data, or show an error.
+
+### Validation and user errors
+
+The local configuration validates:
+
+* the data root is a JSON array;
+* each entry is an object;
+* every configured field exists;
+* every value matches the configured `type`;
+* numeric values are finite and satisfy documented constraints;
+* the `recordIdField` is present and unique;
+* configured enum values are accepted values.
+
+A parse, file-read, configuration, or record-validation failure opens a modal error dialog:
+
+```html
+<dialog class="table-data-error" aria-labelledby="table-data-error-title">
+  <h2 id="table-data-error-title">Table Data Error</h2>
+  <p data-error-message></p>
+  <form method="dialog">
+    <button type="submit">Close</button>
+  </form>
+</dialog>
+```
+
+Messages must identify the file and, when available, the one-based record and field. They must be understandable to a user, for example: `tracks-2.json: record 4 has no value for "Length MM".`
+
+Configuration loading failures prevent data actions until a valid contract is available. A Save failure leaves the memory and table unchanged. Validation errors never expose stack traces or raw exception text in the modal.
 
 ## Column and profile declaration
 
@@ -384,6 +476,10 @@ Name the local script `<table-name>-table-code.js`. Load it with `defer` after s
 
 JavaScript may:
 
+* load `<table-name>-table.json` or its generated `file:` snapshot once;
+* open native Load and Save file dialogs;
+* keep the authoritative record list in browser memory;
+* read, merge, validate, serialize, and clear that list;
 * validate runtime records;
 * render rows and detail content;
 * apply filters;
@@ -393,13 +489,14 @@ JavaScript may:
 
 JavaScript must not:
 
-* fetch or parse the design configuration;
 * infer responsive profile widths from rendered content;
 * decide which configured column fits;
 * create or replace Container Queries;
+* use the configuration to generate HTML or CSS;
+* read selected data files through a remote service;
 * depend on a framework or runtime AI service.
 
-The runtime data source and delivery mode are declared per table. An embedded static copy is suitable for complete local-file pages when no runtime fetch is required.
+The runtime data source and delivery mode are declared per table. User-selected files are held in memory until Save, Clear, or page exit. Refresh, filtering, sorting, and pagination operate on that memory without rereading files.
 
 ## Details, filters, and paging variants
 

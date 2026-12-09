@@ -1,7 +1,7 @@
 ---
 type: Component Instructions
 title: Tracks Table Instructions
-description: Apply the tracks-table design configuration as reviewed local static HTML, CSS, and JavaScript.
+description: Apply the tracks-table design and runtime-validation configuration as reviewed local assets.
 status: draft
 resource: /tracks-table.json
 sources:
@@ -14,7 +14,7 @@ sources:
 
 These instructions apply only to the tracks table. Shared rules and alternatives remain in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md). The instance design is [tracks-table.json](tracks-table.json); do not copy it into either shared document.
 
-The referenced Märklin data identifies the representative record source and field model.[^maerklin-c-track-data] It is provenance for authoring, not a runtime URL. The delivered file-based application must use an approved local copy or embedded static records.
+The referenced Märklin data identifies the representative record source and field model.[^maerklin-c-track-data] It is provenance for authoring, not a runtime URL. Runtime records come from JSON files selected by the user and are held in browser memory.
 
 ## Authoring inputs
 
@@ -24,20 +24,23 @@ Use:
 * the shared table architecture and specifications;
 * the existing `tracks.html` page;
 * the shared `styles.css` and `app.js`;
-* the approved complete set of local runtime records.
+* representative JSON data files for authoring and validation tests.
 
-If the complete approved records are not available, report that blocker. Do not fetch the provenance URL from the browser and do not complete missing values from assumptions.
+Runtime records are selected by the user. Do not fetch the provenance URL from the browser and do not complete missing values from assumptions.
 
 ## Generated artifacts
 
 Apply the table after the `intro-section` in `tracks.html` and generate:
 
 ```text
+tracks-table.json
 tracks-table-styles.css
 tracks-table-code.js
 ```
 
-Load `tracks-table-styles.css` after `styles.css`. Load `tracks-table-code.js` after shared `app.js` with `defer`. Do not require either design file at runtime.
+Copy `tracks-table.json` beside `tracks.html`, the stylesheet, and the script. The script reads the local JSON as its validation contract. Under HTTP(S), it can read the copied file once. Under `file:`, generate an exact embedded JSON snapshot in the HTML from the copied file.
+
+Load `tracks-table-styles.css` after `styles.css`. Load `tracks-table-code.js` after shared `app.js` with `defer`.
 
 ## Track-specific design
 
@@ -53,6 +56,10 @@ The JSON configuration is authoritative for:
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
 * the modal details dialog with vertical scrolling, Previous, Next, and Close;
+* user-selected multi-file JSON loading;
+* one browser-memory record list;
+* atomic validation and replacement;
+* full-list JSON saving and data clearing;
 * `pageSize: 20`;
 * client-side paging;
 * the `humanize-identifier` formatters.
@@ -67,7 +74,7 @@ Treat the profile widths, page size, and details-dialog choice as draft choices 
 4. Render each data-column label as a native sort button.
 5. Use static text, not a button, for the final `Action` heading.
 6. Generate the second `<thead>` row with a Section Type `<select>` filter below its data column.
-7. Put the Clear filters table-wide button in the second row of the `Action` column.
+7. Put the `Load`, `Save`, and `Clear` table-wide buttons in the second row of the `Action` column.
 8. In Compact or another profile that hides filterable columns, replace hidden controls with one `filters` button in the second row of `Action`.
 9. Open a modal `<dialog>` from the `filters` button.
 10. List every configured filter as a vertical label/control row, including filters already visible in the header.
@@ -91,7 +98,7 @@ Treat the profile widths, page size, and details-dialog choice as draft choices 
 4. Add static `40rem` and `72rem` Container Queries from the configuration.
 5. Place table base, instance, and details rules in nested `components` layers.
 6. Use the configured widths and wrapping behavior.
-7. Keep the `Action` column visible in every profile because it contains the Clear filters table-wide action.
+7. Keep the `Action` column visible in every profile because it contains Load, Save, Clear, and the contextual `filters` action.
 8. Render row details only in the `Action` data cell of Compact and Medium because those profiles hide fields.
 9. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
 10. Test the hidden-filter dialog in Compact and Medium and restore hidden filters to the header when the column becomes visible.
@@ -103,9 +110,18 @@ Do not add JavaScript width measurement or runtime Container Query generation.
 
 The script must:
 
+* read `tracks-table.json` or its exact generated `file:` snapshot once during initialization;
+* start with an empty in-memory `records` list;
+* open a native multiple-file JSON chooser from `Load`;
+* validate every selected file and every record before committing any data;
+* consolidate the selected arrays into one list and reject duplicate `article_number` values;
+* replace the in-memory list atomically only after the complete batch succeeds;
+* keep the current valid list unchanged after a failed load;
+* save the complete in-memory list as a JSON array through a native save dialog or download fallback;
+* clear memory, rows, paging state, and open details from `Clear`;
+* show file, parse, validation, and save failures in the modal error dialog;
 * validate every runtime record against all configured fields;
 * preserve `article_number` as row identity;
-* embed or receive the approved records through a local static initialization path;
 * render rows, details, filters, and pages;
 * apply exact case-insensitive matching for the Section Type enumeration;
 * sort text fields alphabetically and numeric fields numerically;
@@ -124,8 +140,9 @@ The script must:
 
 The script must not:
 
-* fetch `tracks-table.json`;
+* use `tracks-table.json` to generate or change HTML profiles, CSS, or Container Queries;
 * fetch the provenance URL;
+* read selected files through a server;
 * infer responsive columns;
 * introduce a framework;
 * replace valid displayed data after an invalid update.
@@ -137,14 +154,15 @@ Create the Tracks table implementation for Small Tracks.
 
 Read tracks-table.json as the authoritative tracks design.
 Read table-architecture.md and table-specs.md as the shared contract.
-Use an approved complete local record set; the representative record in the
-configuration is for validation, not a replacement for the complete data.
+Use representative local JSON files only for validation tests. Runtime records
+must come from one or more files selected by the user.
 
 Generate only:
-1. The tracks table HTML block to insert in tracks.html after the intro.
-2. tracks-table-styles.css.
-3. tracks-table-code.js.
-4. A test report for every configured profile boundary and interaction.
+1. The copied runtime validator `tracks-table.json`.
+2. The tracks table HTML block to insert in tracks.html after the intro.
+3. tracks-table-styles.css.
+4. tracks-table-code.js.
+5. A test report for every configured profile boundary and interaction.
 
 Requirements:
 - Preserve the configured 10-column order and article_number identity.
@@ -156,7 +174,7 @@ Requirements:
 - Sort text fields alphabetically and numeric fields numerically.
 - Reverse direction on repeated activation of the active sort button.
 - Apply sorting after filtering and before client-side paging.
-- Put the Clear filters table-wide button in the second row of the Action column.
+- Put Load, Save, and Clear table-wide buttons in the second row of the Action column.
 - Put a filters button in Action when the active profile hides filterable columns.
 - Open all configured filters in a modal dialog with a scrollable vertical list.
 - Apply commits every dialog value, visible or hidden; Cancel restores every active filter value.
@@ -175,12 +193,18 @@ Requirements:
 - Disable Previous at the first record and Next at the last record.
 - Use client-side paging with the confirmed `pageSize` value.
 - Keep numeric alignment and configured text behavior.
+- Copy tracks-table.json beside the page and use it once as the runtime validator.
+- Under file:, embed an exact generated snapshot of tracks-table.json.
+- Let Load choose multiple JSON files, validate all of them, and commit one merged list atomically.
+- Reject duplicate article_number values unless the reviewed design changes the merge policy.
+- Save all in-memory records, not only the filtered or paged view.
+- Clear memory, rows, details, and paging state without modifying source files.
+- Show load, save, parse, and validation errors in a human-readable modal dialog.
 - Load all generated assets through local relative paths.
-- Embed or initialize approved records locally; never fetch the JSON design
-  or the provenance URL at runtime.
+- Never fetch the provenance URL at runtime.
 - Do not use runtime width measurement, ResizeObserver, dynamic Container
   Queries, a framework, or runtime AI.
-- Report missing approved records or page-container information as a blocker.
+- Report missing page-container or validation-contract information as a blocker.
 - Review all generated output against table-specs.md before applying it.
 ```
 
@@ -195,7 +219,14 @@ Test:
 * Wide visibility: all 10 fields and the Action column;
 * the longest representative value in every visible field;
 * 20-row paging, the final partial page, and an empty result;
-* invalid records with a missing configured field;
+* Load of one valid JSON file and of several valid JSON files;
+* Load rollback after one selected file fails validation;
+* duplicate `article_number` rejection;
+* Save output as one complete JSON array independent of filters and page;
+* Clear of table rows, in-memory records, details, and page state;
+* configuration load in HTTP(S) and the exact generated snapshot under `file:`;
+* invalid records with a missing configured field or wrong type;
+* readable error dialog for file, parse, validation, configuration, and Save failures;
 * keyboard opening and closing of the hidden-column details dialog;
 * scrollbar visibility and scroll access when details content exceeds the viewport;
 * Previous and Next boundary disabling at the first and last record;

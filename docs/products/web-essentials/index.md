@@ -21,8 +21,8 @@ The product overview prioritizes:
 
 * [Design Tokens and Architecture](design-tokens-and-architecture.md) - Design token organization and Cascade Layer precedence for maintainable pure-CSS pages.
 * [Dynamic Content Handling](dynamic-content-handling.md) - Native local-page navigation with optional same-origin partial updates and browser-managed caching for served pages.
-* [Responsive Table Architecture](table-architecture.md) - Shared architecture for multiple configurable table variants and local generated assets.
-* [Responsive Table Specifications](table-specs.md) - Shared requirements for table variants, static profiles, interactions, and local assets.
+* [Responsive Table Architecture](table-architecture.md) - Static table variants with local JSON validation, in-memory data, and native file operations.
+* [Responsive Table Specifications](table-specs.md) - Requirements for table variants, static profiles, local data validation, and Load/Save/Clear.
 
 ## Table instances
 

@@ -455,7 +455,9 @@ An instance instructions document may include the design-application prompt:
 <!-- Instructions for converting the configuration and specifications into static files -->
 ```
 
-The JSON file is the design configuration. The paired instructions file contains the instance-specific prompt and the procedure for applying it. Both are authoring inputs. The browser must not be required to fetch, parse, or interpret either file. AI may generate or revise static HTML, CSS, and JavaScript, but the resulting files require review against the shared component specifications and the selected instance configuration.
+The JSON file is the design configuration. The paired instructions file contains the instance-specific prompt and the procedure for applying it. AI may generate or revise static HTML, CSS, and JavaScript, but the resulting files require review against the shared component specifications and the selected instance configuration.
+
+By default, the browser does not read the design configuration. A component can make a reviewed exception when the configuration is also a runtime data-validation contract. Tables use this exception: the canonical `<table-name>-table.json` is copied beside local runtime assets and read once to validate user-selected data files. The runtime must not use it to generate layout, CSS, responsive profiles, or Container Queries.
 
 ## Collapsible Sidebar via `:has()`
 

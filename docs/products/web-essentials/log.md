@@ -1,5 +1,8 @@
 # Product Update Log
 
+## 2026-12-08
+* **Added in-memory table file operations**: Updated the shared table architecture, specifications, component guidance, tracks configuration, and tracks instructions so Load/Save/Clear use local browser memory and native file dialogs. The copied `<table-name>-table.json` now validates user-selected JSON files; multi-file loads are atomic and errors use a modal dialog.
+
 ## 2026-12-06
 * **Added hidden-column details dialog**: Updated table architecture/specifications and tracks instructions with a scrollable modal details list, Previous/Next record navigation, Close placement, and first/last boundary disabling.
 * **Simplified hidden-filter dialog**: Changed the modal to show every configured filter; Apply commits visible and hidden values, while Cancel restores the complete filter snapshot.
