@@ -119,7 +119,7 @@ The JSON configuration is authoritative for:
 * one browser-memory record list;
 * atomic validation and replacement;
 * full-list JSON saving and data clearing;
-* `pageSize: 20`;
+* `pageSize: 25` (confirmed by the designer on 2026-12-10);
 * client-side paging;
 * the `humanize-identifier` formatters.
 
@@ -230,8 +230,7 @@ Generate only:
 Requirements:
 - Preserve the configured 10-column order and article_number identity.
 - Before implementation, ask the designer for the maximum number of data rows per page.
-- Propose 20 only as a draft. Reject every value below 10 and continue only after
-  the designer confirms a value of at least 10.
+- Use the confirmed page size of 25. Reject future values below 10.
 - Render the first header row as labels and the second header row as filters.
 - Render every data-column label as a native sort button; keep Action static.
 - Sort text fields alphabetically and numeric fields numerically.
@@ -287,7 +286,7 @@ Test:
 * normal-text contrast for header, odd, and even backgrounds in both light and dark themes;
 * no horizontal or vertical cell borders;
 * the longest representative value in every visible field;
-* 20-row paging, the final partial page, and an empty result;
+* 25-row paging, the final partial page, and an empty result;
 * Load of one valid JSON file and of several valid JSON files;
 * Load rollback after one selected file fails validation;
 * duplicate `article_number` rejection;

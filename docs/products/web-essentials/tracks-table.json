@@ -306,7 +306,7 @@
   },
   "paging": {
     "mode": "client",
-    "pageSize": 20
+    "pageSize": 25
   },
   "sorting": {
     "mode": "client",
@@ -350,7 +350,7 @@
   ],
   "assumptions": [
     "The 40rem and 72rem profile boundaries are a draft for the tracks page.",
-    "The pageSize value of 20 is a draft table-specific choice. It requires designer confirmation and must remain at least 10.",
+    "The pageSize value of 25 is a designer-confirmed table-specific choice.",
     "The table header has the data labels in the first row and the Load, Save, Clear, and contextual filters actions in the second row.",
     "The table design reuses Small Tracks brand and surface tokens, removes horizontal row borders, and alternates odd/even row backgrounds with AA text contrast in light and dark themes.",
     "The details presentation uses a native modal dialog with hidden fields, vertical scrolling, Previous, Next, and Close.",
