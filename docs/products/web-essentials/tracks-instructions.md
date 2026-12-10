@@ -42,6 +42,65 @@ Copy `tracks-table.json` beside `tracks.html`, the stylesheet, and the script. T
 
 Load `tracks-table-styles.css` after `styles.css`. Load `tracks-table-code.js` after shared `app.js` with `defer`.
 
+## Small Tracks visual design
+
+The tracks table is a page-specific override of the shared MS Excel-like baseline. It reuses the existing Small Tracks tokens and does not introduce unrelated colors.
+
+Use these three background colors:
+
+* Header: `light-dark(var(--color-brand-light), var(--color-brand-dark))`
+* Odd row: `var(--color-bg-surface)`
+* Even row: `var(--color-bg-subtle)`
+
+Use `var(--color-text-primary)` as the default text and control color. Do not add horizontal row borders or cell gridlines. Use background alternation, spacing, and the application panel surface to separate records.
+
+The approved pairs use the following WCAG normal-text contrast measurements:
+
+| Theme | Header | Odd row | Even row |
+| --- | ---: | ---: | ---: |
+| Light | `15.46:1` | `17.85:1` | `16.30:1` |
+| Dark | `7.82:1` | `13.98:1` | `9.90:1` |
+
+Each ratio exceeds the WCAG 2.2 AA `4.5:1` normal-text threshold. Recalculate the values if any source token changes. These results cover only the selected foreground/background pairs; the table still requires focus, control-boundary, semantic, keyboard, and zoom review.
+
+```css
+@layer components.table-instance {
+  .tracks-table-region {
+    --tracks-table-header-background:
+      light-dark(var(--color-brand-light), var(--color-brand-dark));
+    --tracks-table-row-odd-background: var(--color-bg-surface);
+    --tracks-table-row-even-background: var(--color-bg-subtle);
+    --tracks-table-text: var(--color-text-primary);
+  }
+
+  .tracks-table {
+    border: 0;
+    color: var(--tracks-table-text);
+  }
+
+  .tracks-table th,
+  .tracks-table td {
+    border: 0;
+  }
+
+  .tracks-table thead tr {
+    background: var(--tracks-table-header-background);
+  }
+
+  .tracks-table thead button {
+    color: inherit;
+  }
+
+  .tracks-table tbody tr:nth-child(odd) {
+    background: var(--tracks-table-row-odd-background);
+  }
+
+  .tracks-table tbody tr:nth-child(even) {
+    background: var(--tracks-table-row-even-background);
+  }
+}
+```
+
 ## Track-specific design
 
 The JSON configuration is authoritative for:
@@ -56,6 +115,7 @@ The JSON configuration is authoritative for:
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
 * the modal details dialog with vertical scrolling, Previous, Next, and Close;
+* the `small-tracks-zebra` visual design and its light/dark contrast measurements;
 * user-selected multi-file JSON loading;
 * one browser-memory record list;
 * atomic validation and replacement;
@@ -98,11 +158,15 @@ Treat the profile widths, page size, and details-dialog choice as draft choices 
 4. Add static `40rem` and `72rem` Container Queries from the configuration.
 5. Place table base, instance, and details rules in nested `components` layers.
 6. Use the configured widths and wrapping behavior.
-7. Keep the `Action` column visible in every profile because it contains Load, Save, Clear, and the contextual `filters` action.
-8. Render row details only in the `Action` data cell of Compact and Medium because those profiles hide fields.
-9. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
-10. Test the hidden-filter dialog in Compact and Medium and restore hidden filters to the header when the column becomes visible.
-11. Test details-dialog scrolling and the Previous/Next boundary states.
+7. Reuse `--color-brand-light`, `--color-brand-dark`, `--color-bg-surface`, `--color-bg-subtle`, and `--color-text-primary`; do not define unrelated literal colors.
+8. Give both header rows the header background.
+9. Give body rows the odd/even backgrounds and remove horizontal and vertical cell borders.
+10. Keep controls and header sort buttons readable on the header background through inherited primary text.
+11. Keep the `Action` column visible in every profile because it contains Load, Save, Clear, and the contextual `filters` action.
+12. Render row details only in the `Action` data cell of Compact and Medium because those profiles hide fields.
+13. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
+14. Test the hidden-filter dialog in Compact and Medium and restore hidden filters to the header when the column becomes visible.
+15. Test details-dialog scrolling and the Previous/Next boundary states.
 
 Do not add JavaScript width measurement or runtime Container Query generation.
 
@@ -193,6 +257,10 @@ Requirements:
 - Disable Previous at the first record and Next at the last record.
 - Use client-side paging with the confirmed `pageSize` value.
 - Keep numeric alignment and configured text behavior.
+- Use the configured Small Tracks zebra palette for headers, odd rows, and even rows.
+- Remove all horizontal row borders and vertical cell borders from the tracks table.
+- Make header buttons inherit the approved primary text color.
+- Recalculate and report contrast if any referenced Small Tracks color token changes.
 - Copy tracks-table.json beside the page and use it once as the runtime validator.
 - Under file:, embed an exact generated snapshot of tracks-table.json.
 - Let Load choose multiple JSON files, validate all of them, and commit one merged list atomically.
@@ -217,6 +285,8 @@ Test:
 * Compact visibility: Article Number and Action;
 * Medium visibility: the first five fields and Action;
 * Wide visibility: all 10 fields and the Action column;
+* normal-text contrast for header, odd, and even backgrounds in both light and dark themes;
+* no horizontal or vertical cell borders;
 * the longest representative value in every visible field;
 * 20-row paging, the final partial page, and an empty result;
 * Load of one valid JSON file and of several valid JSON files;

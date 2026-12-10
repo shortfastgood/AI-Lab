@@ -48,6 +48,7 @@ The root `MUST` contain:
 * `schemaVersion`;
 * `name`;
 * `recordIdField`;
+* `design`;
 * `columns`;
 * `profiles`.
 
@@ -89,6 +90,26 @@ Every configured column `MUST` appear in at least one profile. The configuration
 The application `MUST` copy the table JSON beside its runtime assets and use the copied file as the runtime validation contract. Under HTTP(S), the application `MAY` read that file with one local same-origin request. Under `file:`, the application `MAY` use an exactly equivalent generated JSON snapshot embedded in the page because sibling-file fetch behavior is not portable. The runtime `MUST NOT` use the configuration to generate HTML, CSS, profiles, or Container Queries.
 
 A configuration change `MUST` require regeneration, validation-contract review, and update of any embedded `file:` snapshot.
+
+## Visual design contract
+
+* Every table configuration `MUST` contain a `design` object.
+* `design` `MUST` declare a variant name and density.
+* `design` `MUST` declare the row pattern, horizontal-border policy, and vertical-border policy.
+* `design` `MUST` name the header, odd-row, even-row, and text color sources for every supported theme.
+* The shared architecture's MS Excel-like baseline `MAY` be selected as the default for an application without another reviewed design.
+* A table instance `MUST` inspect and adapt to the target page's existing token, spacing, typography, theme, and surface system.
+* AI `MUST NOT` invent page colors without evidence from the target application or an explicit design approval.
+* Page-specific colors and treatment `MUST` be generated in the local `<table-name>-table-styles.css`.
+* Design rules `MUST NOT` be selected or generated in JavaScript at runtime.
+* A spreadsheet-style base `MUST` provide visible cell borders and a uniform body-row surface.
+* A zebra-style instance `MUST` identify separate header, odd-row, and even-row colors and `MUST` declare how row borders are treated.
+* Alternating row color `MUST NOT` be the only means of communicating record identity, selected state, focus, sorting, or errors.
+* Normal table text `MUST` have a contrast ratio of at least `4.5:1` against each declared row or header background in every supported theme.
+* Large table text `MAY` use the WCAG large-text threshold of `3:1` only when its size and weight meet that definition.
+* The design review `MUST` include light and dark mode when the application supports both.
+* The design review `MUST` record the measured ratios used to approve the selected foreground/background pairs.
+* These color checks `MUST NOT` be reported as complete WCAG conformance without testing the applicable control, focus, keyboard, zoom, and semantic requirements.
 
 ## Static responsive behavior
 
@@ -337,7 +358,7 @@ JavaScript `MUST NOT`:
 * `<table-name>-instructions.md` `MUST` explain how to apply the paired JSON configuration.
 * Instance-specific prompt text `MUST` live in `<table-name>-instructions.md`.
 * AI `MAY` transform the configuration and instructions into static HTML, CSS, and JavaScript.
-* AI `MUST` report missing data or page-container information as an assumption instead of inventing it.
+* AI `MUST` report missing data, page-container, or target-design token information as an assumption instead of inventing it.
 * AI-generated decisions `MUST` be reviewed before they become implementation artifacts.
 * A reviewer `MUST` test every configured profile against representative data.
 * AI `MUST NOT` be required by the delivered table at runtime.
@@ -369,6 +390,7 @@ JavaScript `MUST NOT`:
 23. Load accepts multiple JSON files atomically and consolidates valid arrays into one in-memory list.
 24. Save exports the complete in-memory list, while Clear empties memory and the rendered rows.
 25. File, parsing, and validation failures appear in a readable modal dialog and leave prior valid data unchanged.
+26. Every instance declares a page-specific design, and each supported theme has a verified normal-text contrast ratio of at least `4.5:1`.
 
 ## Open draft decisions
 

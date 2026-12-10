@@ -1,5 +1,8 @@
 # Product Update Log
 
+## 2026-12-10
+* **Added table visual design contract**: Defined an application-styled `design` configuration with a shared spreadsheet-like baseline, then specified the Small Tracks header/odd/even palette, borderless zebra rows, and measured light/dark WCAG contrast for tracks.
+
 ## 2026-12-08
 * **Added in-memory table file operations**: Updated the shared table architecture, specifications, component guidance, tracks configuration, and tracks instructions so Load/Save/Clear use local browser memory and native file dialogs. The copied `<table-name>-table.json` now validates user-selected JSON files; multi-file loads are atomic and errors use a modal dialog.
 

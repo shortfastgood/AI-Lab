@@ -5,6 +5,53 @@
   "status": "draft",
   "description": "Responsive table for Märklin C-track records.",
   "recordIdField": "article_number",
+  "design": {
+    "variant": "small-tracks-zebra",
+    "density": "comfortable",
+    "rowPattern": "alternating",
+    "horizontalBorders": false,
+    "verticalBorders": false,
+    "tokenSource": "small-tracks/styles.css",
+    "colors": {
+      "header": {
+        "css": "light-dark(var(--color-brand-light), var(--color-brand-dark))",
+        "light": "oklch(94.84% 0.0201 150.10)",
+        "dark": "oklch(41.78% 0.0895 151.90)"
+      },
+      "oddRow": {
+        "css": "var(--color-bg-surface)",
+        "light": "oklch(100% 0 0)",
+        "dark": "oklch(27.95% 0.0368 260.03)"
+      },
+      "evenRow": {
+        "css": "var(--color-bg-subtle)",
+        "light": "oklch(96.83% 0.0069 247.85)",
+        "dark": "oklch(37.17% 0.0392 257.28)"
+      },
+      "text": {
+        "css": "var(--color-text-primary)",
+        "light": "oklch(20.77% 0.0398 265.75)",
+        "dark": "oklch(98.42% 0.0034 247.77)"
+      }
+    },
+    "contrast": {
+      "standard": "WCAG-2.2-AA",
+      "normalTextMinimum": 4.5,
+      "observedAt": "2026-12-10",
+      "method": "WCAG relative-luminance contrast after OKLCH to sRGB conversion",
+      "rounding": 2,
+      "light": {
+        "header": 15.46,
+        "oddRow": 17.85,
+        "evenRow": 16.30
+      },
+      "dark": {
+        "header": 7.82,
+        "oddRow": 13.98,
+        "evenRow": 9.90
+      }
+    }
+  },
   "data": {
     "recordFormat": "flat-json-array",
     "runtimeDelivery": "user-selected-json-files",
@@ -305,6 +352,7 @@
     "The 40rem and 72rem profile boundaries are a draft for the tracks page.",
     "The pageSize value of 20 is a draft table-specific choice. It requires designer confirmation and must remain at least 10.",
     "The table header has the data labels in the first row and the Load, Save, Clear, and contextual filters actions in the second row.",
+    "The table design reuses Small Tracks brand and surface tokens, removes horizontal row borders, and alternates odd/even row backgrounds with AA text contrast in light and dark themes.",
     "The details presentation uses a native modal dialog with hidden fields, vertical scrolling, Previous, Next, and Close.",
     "Runtime records start empty and are supplied by the user through one or more selected JSON files."
   ]

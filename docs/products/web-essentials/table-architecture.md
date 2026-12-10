@@ -1,11 +1,11 @@
 ---
 type: Product Architecture
 title: Responsive Table Architecture
-description: Shared architecture for static table variants with local JSON validation, in-memory data, and file operations.
+description: Shared architecture for responsive, application-styled table variants with local data validation.
 status: draft
 generated:
   by: process:llmwiki-maintenance
-  at: "2026-12-08T15:18:07.919+01:00"
+  at: "2026-12-10T11:36:33.960+01:00"
 ---
 # Responsive Table Architecture
 
@@ -32,6 +32,7 @@ Runtime use is deliberately narrow: JavaScript reads the record identifier, requ
 A responsive table variant declares:
 
 * a unique table name and CSS container name;
+* a page-specific visual design;
 * one or more complete width profiles;
 * the configured logical column order;
 * the visible columns in every profile;
@@ -66,6 +67,58 @@ The shared table foundation provides:
 * generated type-specific text, numeric, or other documented column treatment.
 
 The shared contract does not prescribe one universal field list, one profile matrix, one filter, one page size, one row action, or one data source.
+
+## Page-specific visual design
+
+Every table must declare how it appears inside the target page. Column visibility, HTML semantics, file operations, and responsive profiles do not determine the visual identity of a table. The application shell, design tokens, density, selected theme, and surrounding components do.
+
+The table configuration therefore contains a `design` object. The object identifies the visual variant, density, border model, row treatment, semantic color tokens, and contrast target.
+
+The shared baseline is a simple MS Excel-like design:
+
+* a restrained neutral header surface;
+* compact and predictable cell padding;
+* a visible border around the table;
+* thin horizontal and vertical cell separators;
+* a uniform body-row surface;
+* left-aligned text and end-aligned numeric values;
+* a visually distinct header without changing semantic table markup.
+
+This baseline is deliberately simple because it resembles a familiar spreadsheet grid without copying an application brand or one fixed color palette:
+
+```css
+@layer components.table-base {
+  .spreadsheet-table {
+    border: 1px solid var(--table-border-color);
+    border-collapse: collapse;
+    inline-size: 100%;
+    table-layout: fixed;
+  }
+
+  .spreadsheet-table th,
+  .spreadsheet-table td {
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--table-border-color);
+  }
+
+  .spreadsheet-table thead {
+    background: var(--table-header-background);
+    color: var(--table-header-text);
+    font-weight: 700;
+  }
+
+  .spreadsheet-table tbody tr {
+    background: var(--table-body-background);
+    color: var(--table-body-text);
+  }
+}
+```
+
+The baseline tokens are placeholders. AI must not invent final application colors. It must inspect the target page's token layer, light/dark behavior, typography, spacing, surfaces, focus treatment, and neighboring panels, then create table-specific static CSS from those approved tokens.
+
+An application can override the baseline with a local design variant. For example, a product can keep the information hierarchy of a spreadsheet while removing horizontal borders and using alternating row backgrounds. That choice belongs to the specific table configuration and its generated `components.table-instance` stylesheet, not to the shared semantic or JavaScript model.
+
+Every selected background must be reviewed with its actual foreground text in every supported theme. A normal-text background pair must meet the WCAG 2.2 AA contrast threshold of `4.5:1`. This color check does not establish complete WCAG conformance; focus, controls, semantics, zoom, keyboard use, and other criteria still require review.
 
 ## Header, filter, and empty rows
 
@@ -284,6 +337,20 @@ A concise structural example is:
   "schemaVersion": 1,
   "name": "example",
   "recordIdField": "record_id",
+  "design": {
+    "variant": "spreadsheet",
+    "density": "compact",
+    "rowPattern": "uniform",
+    "horizontalBorders": true,
+    "verticalBorders": true,
+    "colors": {
+      "header": "var(--table-header-background)",
+      "oddRow": "var(--table-body-background)",
+      "evenRow": "var(--table-body-background)",
+      "text": "var(--table-body-text)"
+    },
+    "contrastTarget": "WCAG-2.2-AA"
+  },
   "data": {
     "recordFormat": "flat-json-array",
     "runtimeDelivery": "user-selected-json-files",
@@ -446,6 +513,8 @@ The page owns the component position. The table root owns its controls, records,
 
 Keep each table stylesheet local and separate from the shared stylesheet. Name it `<table-name>-table-styles.css` and load it after `styles.css`.
 
+Put the MS Excel-like shared treatment in `components.table-base` and the page-specific surface, border, row, and density decisions in `components.table-instance`. Use static application tokens whenever possible; do not create one-off colors that conflict with the page design.
+
 Use nested `components` sublayers to separate reusable table rules from the selected instance:
 
 ```css
@@ -468,7 +537,7 @@ Use nested `components` sublayers to separate reusable table rules from the sele
 }
 ```
 
-Generated selectors must be scoped to the table root. The static CSS may repeat profile-specific selectors when repetition makes the design reviewable. Do not add width measurement, runtime class switching, or generated Container Queries in JavaScript.
+Generated selectors must be scoped to the table root. The static CSS may repeat profile-specific selectors when repetition makes the design reviewable. Do not add width measurement, runtime class switching, generated Container Queries, or runtime design-token selection in JavaScript.
 
 ## Component JavaScript
 
