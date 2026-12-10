@@ -14,24 +14,24 @@
     "tokenSource": "small-tracks/styles.css",
     "colors": {
       "header": {
-        "css": "light-dark(var(--color-brand-light), var(--color-brand-dark))",
-        "light": "oklch(94.84% 0.0201 150.10)",
-        "dark": "oklch(41.78% 0.0895 151.90)"
+        "css": "var(--color-brand-light)",
+        "light": "oklch(93.46% 0.0169 88.00)",
+        "dark": "oklch(31.87% 0.0211 57.91)"
       },
       "oddRow": {
         "css": "var(--color-bg-surface)",
-        "light": "oklch(100% 0 0)",
-        "dark": "oklch(27.95% 0.0368 260.03)"
+        "light": "oklch(98.15% 0.0067 97.35)",
+        "dark": "oklch(25.72% 0.0132 140.45)"
       },
       "evenRow": {
         "css": "var(--color-bg-subtle)",
-        "light": "oklch(96.83% 0.0069 247.85)",
-        "dark": "oklch(37.17% 0.0392 257.28)"
+        "light": "oklch(94.77% 0.0107 100.83)",
+        "dark": "oklch(32.40% 0.0176 135.11)"
       },
       "text": {
         "css": "var(--color-text-primary)",
-        "light": "oklch(20.77% 0.0398 265.75)",
-        "dark": "oklch(98.42% 0.0034 247.77)"
+        "light": "oklch(31.84% 0.0162 156.19)",
+        "dark": "oklch(96.65% 0.0149 94.20)"
       }
     },
     "contrast": {
@@ -41,14 +41,14 @@
       "method": "WCAG relative-luminance contrast after OKLCH to sRGB conversion",
       "rounding": 2,
       "light": {
-        "header": 15.46,
-        "oddRow": 17.85,
-        "evenRow": 16.30
+        "header": 10.46,
+        "oddRow": 12.02,
+        "evenRow": 10.89
       },
       "dark": {
-        "header": 7.82,
-        "oddRow": 13.98,
-        "evenRow": 9.90
+        "header": 11.63,
+        "oddRow": 14.17,
+        "evenRow": 11.28
       }
     }
   },

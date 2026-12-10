@@ -3,6 +3,10 @@ type: Product Specification
 title: Design Tokens and Architecture
 description: Architecture for maintainable pure-CSS pages using design tokens and Cascade Layers.
 status: draft
+sources:
+  - id: heritage-architecture-studio
+    resource: https://yashmgupta.github.io/heritage-architecture-studio/
+    title: Ancient Architecture Engineering Studio
 ---
 # Design Tokens and Architecture
 
@@ -42,8 +46,8 @@ The implementation should prefer modern CSS color functions over hexadecimal or 
 
 ```css
 :root {
-  --color-brand-primary: oklch(49.88% 0.1088 151.52);
-  --color-brand-wide-gamut: color(display-p3 0.16 0.45 0.23);
+  --color-brand-primary: light-dark(oklch(49.70% 0.0744 43.43), oklch(74.95% 0.0729 50.87));
+  --color-brand-wide-gamut: color(display-p3 0.62 0.35 0.24);
   --color-neutral-light: lab(96% 0 0);
   --color-neutral-mixed: lch(96% 2 250);
   --color-text-on-brand: oklab(98% 0 0);
@@ -69,8 +73,8 @@ Modern color syntax should use sRGB-compatible fallbacks when broad legacy-brows
 
 ```css
 .button {
-  background: #287442;
-  background: oklch(49.88% 0.1088 151.52);
+  background: #86543f;
+  background: oklch(49.70% 0.0744 43.43);
 }
 ```
 
@@ -147,7 +151,7 @@ The `base` layer establishes application-wide document defaults after the reset 
   }
 
   :focus-visible {
-    outline: 3px solid oklch(49.88% 0.1088 151.52 / 0.35);
+    outline: 3px solid var(--color-focus-ring);
     outline-offset: 3px;
   }
 }
@@ -175,23 +179,27 @@ A maintainable pure-CSS page requires a clear design token architecture. The imp
   :root {
     color-scheme: light dark;
 
-    /* Native Light/Dark adaptive token definitions */
-    --color-bg-app: light-dark(oklch(98.42% 0.0034 247.77), oklch(20.77% 0.0398 265.75));
-    --color-bg-surface: light-dark(oklch(100% 0 0), oklch(27.95% 0.0368 260.03));
-    --color-bg-subtle: light-dark(oklch(96.83% 0.0069 247.85), oklch(37.17% 0.0392 257.28));
-    --color-bg-header: light-dark(oklch(97.35% 0.0057 128.57 / 0.9), oklch(27.95% 0.0368 260.03 / 0.9));
-    --color-border: light-dark(oklch(92.88% 0.0126 255.48), oklch(37.17% 0.0392 257.28));
+    /* Heritage-inspired paper, stone, terracotta, and sage tokens */
+    --color-bg-app: light-dark(oklch(95.72% 0.0121 96.42), oklch(22.40% 0.0107 151.27));
+    --color-bg-surface: light-dark(oklch(98.15% 0.0067 97.35), oklch(25.72% 0.0132 140.45));
+    --color-bg-subtle: light-dark(oklch(94.77% 0.0107 100.83), oklch(32.40% 0.0176 135.11));
+    --color-bg-header: light-dark(oklch(96.90% 0.0093 99.98 / 0.94), oklch(27.66% 0.0153 141.16 / 0.94));
+    --color-border: light-dark(oklch(88.86% 0.0178 117.32), oklch(43.74% 0.0238 135.97));
+    --color-border-control: light-dark(oklch(59.32% 0.0224 128.89), oklch(66.52% 0.0249 128.88));
 
-    --color-text-primary: light-dark(oklch(20.77% 0.0398 265.75), oklch(98.42% 0.0034 247.77));
-    --color-text-secondary: light-dark(oklch(44.55% 0.0374 257.27), oklch(86.90% 0.0198 252.88));
-    --color-text-muted: light-dark(oklch(71.07% 0.0351 256.78), oklch(55.44% 0.0407 257.41));
+    --color-text-primary: light-dark(oklch(31.84% 0.0162 156.19), oklch(96.65% 0.0149 94.20));
+    --color-text-secondary: light-dark(oklch(48.24% 0.0186 139.44), oklch(88.17% 0.0181 120.72));
+    --color-text-muted: light-dark(oklch(51.66% 0.0203 140.00), oklch(79.20% 0.0209 128.76));
 
-    /* Brand colors */
-    --color-brand-primary: oklch(49.88% 0.1088 151.52);
-    --color-brand-dark: oklch(41.78% 0.0895 151.90);
-    --color-brand-light: oklch(94.84% 0.0201 150.10);
-    --color-accent: oklch(76.07% 0.1392 73.32);
-    --color-warning-light: oklch(97.02% 0.0300 83.64);
+    --color-brand-primary: light-dark(oklch(49.70% 0.0744 43.43), oklch(74.95% 0.0729 50.87));
+    --color-brand-dark: light-dark(oklch(43.36% 0.0680 43.92), oklch(80.04% 0.0666 49.83));
+    --color-brand-light: light-dark(oklch(93.46% 0.0169 88.00), oklch(31.87% 0.0211 57.91));
+    --color-on-brand: light-dark(oklch(98.65% 0.0130 82.40), oklch(24.08% 0.0119 145.19));
+    --color-focus-ring: light-dark(oklch(43.36% 0.0680 43.92), oklch(80.04% 0.0666 49.83));
+    --color-accent: light-dark(oklch(52.69% 0.0629 63.15), oklch(79.24% 0.0848 69.61));
+    --color-warning-light: light-dark(oklch(96.45% 0.0221 89.79), oklch(35.71% 0.0386 62.92));
+    --color-success: light-dark(oklch(52.54% 0.0491 133.81), oklch(81.27% 0.0597 124.66));
+    --color-danger: light-dark(oklch(49.29% 0.0844 24.49), oklch(80.12% 0.0830 27.37));
 
     /* Typography & Spacing Scale */
     --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -210,8 +218,8 @@ A maintainable pure-CSS page requires a clear design token architecture. The imp
     --radius-md: 0.875rem;
     --radius-lg: 1.25rem;
 
-    --shadow-sm: 0 1px 2px oklch(23.87% 0.0236 144.79 / 0.06);
-    --shadow-md: 0 14px 35px oklch(31.33% 0.0436 144.45 / 0.08);
+    --shadow-sm: 0 1px 2px oklch(25.72% 0.0132 140.45 / 0.08);
+    --shadow-md: 0 14px 35px oklch(25.72% 0.0132 140.45 / 0.12);
     --sidebar-width: 17rem;
     --sidebar-collapsed-width: 5rem;
     --header-height: 5rem;
@@ -220,7 +228,13 @@ A maintainable pure-CSS page requires a clear design token architecture. The imp
 }
 ```
 
-The `light-dark()` tokens allow the same semantic property to resolve to different colors according to the active `light` or `dark` color scheme. The implementation expresses colors with the perceptual `oklch()` function. For example, `--color-bg-header` keeps the header translucent in both modes: `oklch(97.35% 0.0057 128.57 / 0.9)` in light mode and `oklch(27.95% 0.0368 260.03 / 0.9)` in dark mode.
+The `light-dark()` tokens allow the same semantic property to resolve to different colors according to the active `light` or `dark` color scheme. The implementation expresses colors with the perceptual `oklch()` function. The heritage-inspired palette uses warm paper surfaces, charcoal-sage text, terracotta brand colors, and olive status colors.[^heritage-architecture-studio] For example, `--color-bg-header` resolves to a translucent warm paper header in light mode and a deep olive-charcoal header in dark mode.
+
+The palette adapts the reference site's hue relationships without copying its low-contrast secondary text. The Small Tracks values maintain a WCAG 2.2 AA target for normal text in both themes, and `--color-border-control`, `--color-on-brand`, and `--color-focus-ring` separate non-text UI and interaction contrast from decorative borders and surfaces.
+
+The extracted light-theme reference values include paper `#f7f6f1`, surface `#faf9f4`, stone `#efeee6`, ink `#2c352f`, terracotta `#86543f`, deep terracotta `#704431`, line `#e1e2d9`, and muted olive `#8f9b76`. Small Tracks keeps these hue families but changes several luminance values. In particular, muted text is darker than the reference so it remains readable at normal size.
+
+[^heritage-architecture-studio]: [Ancient Architecture Engineering Studio](https://yashmgupta.github.io/heritage-architecture-studio/), used as a visual color reference.
 
 ## CSS Grid grid-template-areas
 

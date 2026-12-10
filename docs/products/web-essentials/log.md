@@ -1,6 +1,7 @@
 # Product Update Log
 
 ## 2026-12-10
+* **Applied heritage palette**: Replaced the Small Tracks blue-green color system with a heritage-inspired warm paper, charcoal-sage, terracotta, and olive palette in the application tokens and SVG accents. Added explicit on-brand, focus, control-border, state tokens, synchronized table-design documentation, and verified WCAG AA light/dark contrast pairs.
 * **Added table visual design contract**: Defined an application-styled `design` configuration with a shared spreadsheet-like baseline, then specified the Small Tracks header/odd/even palette, borderless zebra rows, and measured light/dark WCAG contrast for tracks.
 
 ## 2026-12-08

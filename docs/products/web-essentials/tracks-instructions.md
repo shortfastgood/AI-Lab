@@ -48,7 +48,7 @@ The tracks table is a page-specific override of the shared MS Excel-like baselin
 
 Use these three background colors:
 
-* Header: `light-dark(var(--color-brand-light), var(--color-brand-dark))`
+* Header: `var(--color-brand-light)`
 * Odd row: `var(--color-bg-surface)`
 * Even row: `var(--color-bg-subtle)`
 
@@ -58,16 +58,15 @@ The approved pairs use the following WCAG normal-text contrast measurements:
 
 | Theme | Header | Odd row | Even row |
 | --- | ---: | ---: | ---: |
-| Light | `15.46:1` | `17.85:1` | `16.30:1` |
-| Dark | `7.82:1` | `13.98:1` | `9.90:1` |
+| Light | `10.46:1` | `12.02:1` | `10.89:1` |
+| Dark | `11.63:1` | `14.17:1` | `11.28:1` |
 
 Each ratio exceeds the WCAG 2.2 AA `4.5:1` normal-text threshold. Recalculate the values if any source token changes. These results cover only the selected foreground/background pairs; the table still requires focus, control-boundary, semantic, keyboard, and zoom review.
 
 ```css
 @layer components.table-instance {
   .tracks-table-region {
-    --tracks-table-header-background:
-      light-dark(var(--color-brand-light), var(--color-brand-dark));
+    --tracks-table-header-background: var(--color-brand-light);
     --tracks-table-row-odd-background: var(--color-bg-surface);
     --tracks-table-row-even-background: var(--color-bg-subtle);
     --tracks-table-text: var(--color-text-primary);
