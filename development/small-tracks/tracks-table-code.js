@@ -28,6 +28,8 @@
   const detailsNextButton = root.querySelector('[data-details-action="next"]');
   const errorDialog = root.querySelector("#tracks-error-dialog");
   const errorMessage = root.querySelector("#tracks-error-message");
+  const overwriteDialog = root.querySelector("#tracks-overwrite-dialog");
+  const overwriteList = root.querySelector("#tracks-overwrite-list");
   const configurationElement = document.querySelector("#tracks-table-configuration");
 
   const requiredElements = [
@@ -51,7 +53,9 @@
     detailsPreviousButton,
     detailsNextButton,
     errorDialog,
-    errorMessage
+    errorMessage,
+    overwriteDialog,
+    overwriteList
   ];
 
   if (requiredElements.some((element) => !element)) {
@@ -62,8 +66,10 @@
   let configuration;
   let columns = [];
   let columnsByField = new Map();
+  let dataColumns = [];
   let filters = [];
   let records = [];
+  let catalogueMetadata = new Map();
   let filterValues = {};
   let pageIndex = 1;
   let sortState = { field: "", direction: "ascending" };
@@ -144,6 +150,71 @@
       throw new Error("The table configuration does not contain columns.");
     }
 
+    if (candidate.data?.recordFormat !== "catalogue-envelope") {
+      throw new Error("The tracks table requires a catalogue-envelope data format.");
+    }
+
+    if (!candidate.data.envelope) {
+      throw new Error("The table configuration does not define an envelope.");
+    }
+
+    if (
+      candidate.data.save?.mode !== "grouped-catalogues" ||
+      !Array.isArray(candidate.data.save.groupBy) ||
+      candidate.data.save.groupBy.length === 0 ||
+      typeof candidate.data.save.fileNameTemplate !== "string" ||
+      !candidate.data.save.fileNameTemplate.endsWith(".json") ||
+      candidate.data.save.overwrite !== "confirm"
+    ) {
+      throw new Error("The table configuration does not define grouped catalogue saving.");
+    }
+
+    if (
+      candidate.data.loadMode !== "merge" ||
+      candidate.data.mergeMode !== "upsert-by-identity" ||
+      candidate.data.duplicateIdentity !== "last-loaded-wins" ||
+      candidate.validation?.applyDefaults !== true
+    ) {
+      throw new Error("The table configuration does not define the required merge policy.");
+    }
+
+    if (
+      typeof candidate.overwriteDialog?.title !== "string" ||
+      typeof candidate.overwriteDialog?.cancelLabel !== "string" ||
+      typeof candidate.overwriteDialog?.overwriteLabel !== "string"
+    ) {
+      throw new Error("The table configuration does not define overwrite confirmation labels.");
+    }
+
+    const envelope = candidate.data.envelope;
+    if (
+      typeof envelope.versionField !== "string" ||
+      typeof envelope.manufacturerField !== "string" ||
+      typeof envelope.targetField !== "string" ||
+      typeof envelope.recordsField !== "string" ||
+      !/^\d+\.\d+\.\d+$/.test(envelope.formatVersion || "") ||
+      !Array.isArray(envelope.targetFields) ||
+      envelope.targetFields.length === 0
+    ) {
+      throw new Error("The table configuration contains an invalid catalogue envelope.");
+    }
+
+    for (const field of envelope.targetFields) {
+      if (
+        typeof field?.field !== "string" ||
+        !["text", "numeric"].includes(field?.type)
+      ) {
+        throw new Error("The catalogue target fields are invalid.");
+      }
+    }
+
+    if (
+      !Array.isArray(candidate.recordIdentityFields) ||
+      candidate.recordIdentityFields.length === 0
+    ) {
+      throw new Error("The table configuration does not define record identity fields.");
+    }
+
     if (!Number.isInteger(candidate.paging?.pageSize) || candidate.paging.pageSize < 10) {
       throw new Error("The table page size must be an integer of at least 10.");
     }
@@ -153,9 +224,36 @@
       if (
         typeof column?.field !== "string" ||
         typeof column?.label !== "string" ||
-        !["text", "numeric"].includes(column?.type)
+        !["text", "numeric"].includes(column?.type) ||
+        !["data", "target", "manufacturer"].includes(column?.source) ||
+        typeof column.required !== "boolean"
       ) {
         throw new Error("Every table column must have a field, label, and valid type.");
+      }
+
+      if (
+        column.source === "data" &&
+        !column.required &&
+        !Object.hasOwn(column, "default")
+      ) {
+        throw new Error(
+          `The optional data column "${column.field}" does not define a default.`
+        );
+      }
+
+      if (
+        Object.hasOwn(column, "default") &&
+        (
+          column.type === "numeric" &&
+          (typeof column.default !== "number" || !Number.isFinite(column.default))
+          ||
+          column.type === "text" &&
+          typeof column.default !== "string"
+        )
+      ) {
+        throw new Error(
+          `The data column "${column.field}" has an invalid default.`
+        );
       }
 
       if (uniqueFields.has(column.field)) {
@@ -166,6 +264,22 @@
 
     if (!uniqueFields.has(candidate.recordIdField)) {
       throw new Error("The configured record identifier is not a table field.");
+    }
+
+    for (const field of candidate.recordIdentityFields) {
+      if (!uniqueFields.has(field)) {
+        throw new Error(`The identity field "${field}" is not a table field.`);
+      }
+    }
+
+    for (const field of candidate.data.save.groupBy) {
+      if (!uniqueFields.has(field)) {
+        throw new Error(`The Save grouping field "${field}" is not a table field.`);
+      }
+    }
+
+    if (!candidate.columns.some((column) => column.source === "data")) {
+      throw new Error("The table configuration does not contain component data columns.");
     }
 
     if (!Array.isArray(candidate.filters)) {
@@ -194,6 +308,7 @@
   function prepareConfigurationState() {
     columns = configuration.columns;
     columnsByField = new Map(columns.map((column) => [column.field, column]));
+    dataColumns = columns.filter((column) => column.source === "data");
     filters = configuration.filters;
     filterValues = Object.fromEntries(filters.map((filter) => [filter.field, ""]));
     sortState = {
@@ -209,6 +324,14 @@
     const errorDialogTitle = configuration.dataErrorDialog.title;
     errorDialog.querySelector("#tracks-error-title").textContent =
       errorDialogTitle;
+
+    const overwriteConfiguration = configuration.overwriteDialog;
+    overwriteDialog.querySelector("#tracks-overwrite-title").textContent =
+      overwriteConfiguration.title;
+    overwriteDialog.querySelector('[value="cancel"]').textContent =
+      overwriteConfiguration.cancelLabel;
+    overwriteDialog.querySelector('[value="overwrite"]').textContent =
+      overwriteConfiguration.overwriteLabel;
 
     detailsPreviousButton.textContent =
       configuration.details.presentation.previousLabel;
@@ -532,7 +655,7 @@
 
   function renderRecordRow(record) {
     const row = document.createElement("tr");
-    row.dataset.recordId = String(record[configuration.recordIdField]);
+    row.dataset.recordId = recordIdentityKey(record);
 
     for (const column of columns) {
       const cell = document.createElement(column.field === configuration.recordIdField ? "th" : "td");
@@ -553,10 +676,13 @@
     const detailsButton = document.createElement("button");
     detailsButton.type = "button";
     detailsButton.className = "row-details-button";
-    detailsButton.dataset.detailRecordId = String(record[configuration.recordIdField]);
+    detailsButton.dataset.detailRecordId = recordIdentityKey(record);
+    const identityLabel = configuration.recordIdentityFields
+      .map((field) => `${columnsByField.get(field).label}: ${record[field]}`)
+      .join(", ");
     detailsButton.setAttribute(
       "aria-label",
-      `Show details for ${configuration.recordIdField === "article_number" ? "article " : ""}${record[configuration.recordIdField]}`
+      `Show details for ${identityLabel}`
     );
     detailsButton.textContent = configuration.actions.find(
       (action) => action.name === "details"
@@ -693,6 +819,7 @@
 
     try {
       const candidateRecords = [];
+      const candidateCatalogueMetadata = new Map(catalogueMetadata);
 
       for (const file of files) {
         let source;
@@ -709,23 +836,25 @@
           throw new Error(`${file.name} could not be read as JSON.`);
         }
 
-        if (!Array.isArray(parsed)) {
-          throw new Error(`${file.name} must contain one top-level JSON array.`);
-        }
-
-        parsed.forEach((record, index) => {
-          validateRecord(record, file.name, index + 1);
-          candidateRecords.push(record);
-        });
+        const catalogueRecords = parseCatalogue(
+          parsed,
+          file.name,
+          candidateCatalogueMetadata
+        );
+        candidateRecords.push(...catalogueRecords);
       }
 
-      validateUniqueRecordIds(candidateRecords);
-      records = candidateRecords;
+      const mergedRecords = mergeRecordsByIdentity(records, candidateRecords);
+      records = mergedRecords;
+      catalogueMetadata = retainActiveCatalogueMetadata(
+        candidateCatalogueMetadata,
+        mergedRecords
+      );
       pageIndex = 1;
       closeDetailsDialog();
       renderTable();
       tableStatus.textContent =
-        `Loaded ${records.length} ${records.length === 1 ? "record" : "records"} from ${files.length} ${files.length === 1 ? "file" : "files"}`;
+        `Merged ${candidateRecords.length} ${candidateRecords.length === 1 ? "record" : "records"} from ${files.length} ${files.length === 1 ? "file" : "files"}; ${records.length} in memory`;
     } catch (error) {
       renderTable();
       showErrorDialog(
@@ -741,19 +870,150 @@
     }
   }
 
-  function validateRecord(record, fileName, recordNumber) {
+  function parseCatalogue(catalogue, fileName, candidateCatalogueMetadata) {
+    const envelope = configuration.data.envelope;
+    const recordsField = envelope.recordsField;
+
+    if (!catalogue || typeof catalogue !== "object" || Array.isArray(catalogue)) {
+      throw new Error(`${fileName} must contain one catalogue object.`);
+    }
+
+    const version = catalogue[envelope.versionField];
+    if (
+      typeof version !== "string" ||
+      !/^\d+\.\d+\.\d+$/.test(version)
+    ) {
+      throw new Error(
+        `${fileName} has an invalid "${envelope.versionField}" value.`
+      );
+    }
+    if (version !== envelope.formatVersion) {
+      throw new Error(
+        `${fileName} uses version ${version}; expected ${envelope.formatVersion}.`
+      );
+    }
+
+    const manufacturer = catalogue[envelope.manufacturerField];
+    if (typeof manufacturer !== "string" || manufacturer.trim() === "") {
+      throw new Error(
+        `${fileName} has an invalid "${envelope.manufacturerField}" value.`
+      );
+    }
+
+    const target = catalogue[envelope.targetField];
+    if (!target || typeof target !== "object" || Array.isArray(target)) {
+      throw new Error(
+        `${fileName} has no valid "${envelope.targetField}" object.`
+      );
+    }
+    validateTarget(target, fileName);
+
+    const componentRecords = catalogue[recordsField];
+    if (!Array.isArray(componentRecords)) {
+      throw new Error(`${fileName} must contain a "${recordsField}" array.`);
+    }
+
+    const metadata = {
+      version,
+      manufacturer: manufacturer.trim(),
+      target: pickConfiguredFields(target, envelope.targetFields)
+    };
+    const groupKey = catalogueGroupKey(metadata.manufacturer, metadata.target.scale);
+    const existingMetadata = candidateCatalogueMetadata.get(groupKey);
+
+    if (
+      existingMetadata &&
+      !sameCatalogueMetadata(existingMetadata, metadata)
+    ) {
+      throw new Error(
+        `${fileName} conflicts with another loaded file for manufacturer "${metadata.manufacturer}" and scale "${metadata.target.scale}".`
+      );
+    }
+    candidateCatalogueMetadata.set(groupKey, metadata);
+
+    return componentRecords.map((record, index) => {
+      const normalizedRecord = validateDataRecord(record, fileName, index + 1);
+      const row = {};
+
+      for (const column of dataColumns) {
+        row[column.field] = normalizedRecord[column.field];
+      }
+
+      row.manufacturer = metadata.manufacturer;
+      for (const column of columns.filter((item) => item.source === "target")) {
+        row[column.field] = metadata.target[column.field];
+      }
+
+      return row;
+    });
+  }
+
+  function validateTarget(target, fileName) {
+    const targetFields = configuration.data.envelope.targetFields;
+
+    for (const definition of targetFields) {
+      if (!Object.hasOwn(target, definition.field)) {
+        throw new Error(
+          `${fileName}: target is missing "${definition.field}".`
+        );
+      }
+
+      const value = target[definition.field];
+      if (
+        definition.type === "numeric" &&
+        (typeof value !== "number" || !Number.isFinite(value))
+      ) {
+        throw new Error(
+          `${fileName}: target "${definition.field}" must be a number.`
+        );
+      }
+      if (
+        definition.type === "text" &&
+        (typeof value !== "string" || value.trim() === "")
+      ) {
+        throw new Error(
+          `${fileName}: target "${definition.field}" must be non-empty text.`
+        );
+      }
+      if (
+        Array.isArray(definition.allowedValues) &&
+        !definition.allowedValues.includes(value)
+      ) {
+        throw new Error(
+          `${fileName}: target "${definition.field}" has an unsupported value.`
+        );
+      }
+    }
+
+    if (target.gauge_mm <= 0) {
+      throw new Error(`${fileName}: target "gauge_mm" must be greater than zero.`);
+    }
+    if (target.scale === "H0" && target.scale_ratio !== "1:87") {
+      throw new Error(
+        `${fileName}: H0 target "scale_ratio" must be "1:87".`
+      );
+    }
+  }
+
+  function validateDataRecord(record, fileName, recordNumber) {
     if (!record || typeof record !== "object" || Array.isArray(record)) {
       throw new Error(`${fileName}: record ${recordNumber} must be an object.`);
     }
 
-    for (const column of columns) {
-      if (!Object.hasOwn(record, column.field)) {
+    const normalized = {};
+
+    for (const column of dataColumns) {
+      let value;
+      if (Object.hasOwn(record, column.field)) {
+        value = record[column.field];
+      } else if (!column.required && Object.hasOwn(column, "default")) {
+        value = column.default;
+      } else {
         throw new Error(
           `${fileName}: record ${recordNumber} is missing "${column.label}".`
         );
       }
 
-      const value = record[column.field];
       if (
         column.type === "numeric" &&
         (typeof value !== "number" || !Number.isFinite(value))
@@ -768,9 +1028,21 @@
           `${fileName}: record ${recordNumber}, "${column.label}", must be text.`
         );
       }
+
+      if (
+        Array.isArray(column.allowedValues) &&
+        !(column.allowEmpty && value === "") &&
+        !column.allowedValues.includes(value)
+      ) {
+        throw new Error(
+          `${fileName}: record ${recordNumber}, "${column.label}", has an unsupported value.`
+        );
+      }
+
+      normalized[column.field] = value;
     }
 
-    const recordId = record[configuration.recordIdField];
+    const recordId = normalized[configuration.recordIdField];
     if (
       recordId === "" ||
       (typeof recordId === "string" && recordId.trim() === "") ||
@@ -782,6 +1054,20 @@
       );
     }
 
+    if (normalized.length_mm <= 0) {
+      throw new Error(
+        `${fileName}: record ${recordNumber}, "Length MM", must be greater than zero.`
+      );
+    }
+    if (
+      normalized.section_type === "straight" &&
+      normalized.angle_degrees !== 0
+    ) {
+      throw new Error(
+        `${fileName}: record ${recordNumber}, a straight section must have an angle of zero.`
+      );
+    }
+
     for (const filter of filters) {
       if (!filter.enumeration) {
         continue;
@@ -790,25 +1076,66 @@
       const acceptedValues = new Set(
         filter.enumValues.map((item) => String(item.value))
       );
-      if (!acceptedValues.has(String(record[filter.field]))) {
+      if (!acceptedValues.has(String(normalized[filter.field]))) {
         throw new Error(
           `${fileName}: record ${recordNumber}, "${filter.label}", has an unsupported value.`
         );
       }
     }
+
+    return normalized;
   }
 
-  function validateUniqueRecordIds(candidateRecords) {
-    const seen = new Set();
-    for (const record of candidateRecords) {
-      const value = String(record[configuration.recordIdField]).trim();
-      if (seen.has(value)) {
-        throw new Error(
-          `The ${columnsByField.get(configuration.recordIdField).label} "${value}" appears more than once in the selected files.`
-        );
-      }
-      seen.add(value);
+  function pickConfiguredFields(value, definitions) {
+    return Object.fromEntries(
+      definitions.map((definition) => [definition.field, value[definition.field]])
+    );
+  }
+
+  function sameCatalogueMetadata(left, right) {
+    return (
+      left.version === right.version &&
+      left.manufacturer === right.manufacturer &&
+      JSON.stringify(left.target) === JSON.stringify(right.target)
+    );
+  }
+
+  function catalogueGroupKey(manufacturer, scale) {
+    return JSON.stringify([manufacturer, scale]);
+  }
+
+  function retainActiveCatalogueMetadata(metadata, activeRecords) {
+    const activeGroupKeys = new Set(
+      activeRecords.map((record) =>
+        catalogueGroupKey(record.manufacturer, record.scale)
+      )
+    );
+
+    return new Map(
+      Array.from(metadata).filter(([groupKey]) =>
+        activeGroupKeys.has(groupKey)
+      )
+    );
+  }
+
+  function recordIdentityKey(record) {
+    return JSON.stringify(
+      configuration.recordIdentityFields.map((field) =>
+        String(record[field]).trim()
+      )
+    );
+  }
+
+  function mergeRecordsByIdentity(currentRecords, loadedRecords) {
+    const merged = new Map(
+      currentRecords.map((record) => [recordIdentityKey(record), record])
+    );
+
+    for (const record of loadedRecords) {
+      merged.set(recordIdentityKey(record), record);
     }
+
+    return Array.from(merged.values());
   }
 
   async function saveRecords() {
@@ -816,64 +1143,209 @@
       return;
     }
 
+    if (!window.showDirectoryPicker) {
+      showErrorDialog(
+        "This browser cannot select a writable folder. Use a browser with the File System Access directory picker.",
+        saveButton
+      );
+      return;
+    }
+
     fileOperationBusy = true;
     updateActionAvailability();
 
-    const json = `${JSON.stringify(records, null, 2)}\n`;
-    const suggestedName =
-      configuration.data.suggestedSaveName || `${configuration.name}-data.json`;
-
     try {
-      let usedNativePicker = false;
+      const directory = await window.showDirectoryPicker({ mode: "readwrite" });
+      const files = buildCatalogueFiles();
+      const existing = await findExistingFiles(directory, files);
 
-      if (
-        window.location.protocol !== "file:" &&
-        window.showSaveFilePicker
-      ) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName,
-            types: [
-              {
-                description: "JSON track data",
-                accept: { "application/json": [".json"] }
-              }
-            ]
-          });
-          const writable = await handle.createWritable();
-          await writable.write(json);
-          await writable.close();
-          usedNativePicker = true;
-        } catch (error) {
-          if (error?.name === "AbortError") {
-            return;
-          }
-          if (!["SecurityError", "NotAllowedError", "TypeError"].includes(error?.name)) {
-            throw error;
-          }
+      if (existing.length > 0) {
+        const overwrite = await requestOverwritePermission(existing);
+        if (!overwrite) {
+          tableStatus.textContent = "Save cancelled; no catalogue files changed";
+          return;
         }
       }
 
-      if (!usedNativePicker) {
-        const blob = new Blob([json], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = suggestedName;
-        document.body.append(anchor);
-        anchor.click();
-        anchor.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      for (const catalogueFile of files) {
+        const fileHandle = await directory.getFileHandle(
+          catalogueFile.name,
+          { create: true }
+        );
+        const writable = await fileHandle.createWritable();
+        await writable.write(
+          `${JSON.stringify(catalogueFile.catalogue, null, 2)}\n`
+        );
+        await writable.close();
       }
-      tableStatus.textContent = `Saved ${records.length} ${records.length === 1 ? "record" : "records"}`;
+
+      tableStatus.textContent =
+        `Saved ${records.length} ${records.length === 1 ? "record" : "records"} to ${files.length} ${files.length === 1 ? "catalogue file" : "catalogue files"}`;
     } catch (error) {
-      if (error?.name !== "AbortError") {
-        showErrorDialog("The table data could not be saved.", saveButton);
+      if (error?.name === "AbortError") {
+        tableStatus.textContent = "Save cancelled; no catalogue files changed";
+      } else {
+        showErrorDialog(
+          error instanceof Error
+            ? `The table data could not be saved: ${error.message}`
+            : "The table data could not be saved.",
+          saveButton
+        );
       }
     } finally {
       fileOperationBusy = false;
       updateActionAvailability();
+      if (!errorDialog.open) {
+        window.setTimeout(() => saveButton.focus(), 0);
+      }
     }
+  }
+
+  function buildCatalogueFiles() {
+    const saveConfiguration = configuration.data.save;
+    if (saveConfiguration.mode !== "grouped-catalogues") {
+      throw new Error("This table does not define grouped catalogue saving.");
+    }
+
+    const groups = new Map();
+    for (const record of records) {
+      const groupKey = JSON.stringify(
+        saveConfiguration.groupBy.map((field) => String(record[field]))
+      );
+      const metadataKey = catalogueGroupKey(
+        record.manufacturer,
+        record.scale
+      );
+      const metadata = catalogueMetadata.get(metadataKey);
+
+      if (!metadata) {
+        throw new Error(
+          `No catalogue metadata is available for manufacturer "${record.manufacturer}" and scale "${record.scale}".`
+        );
+      }
+
+      if (!groups.has(groupKey)) {
+        groups.set(groupKey, {
+          metadata,
+          values: Object.fromEntries(
+            saveConfiguration.groupBy.map((field) => [field, record[field]])
+          ),
+          records: []
+        });
+      }
+
+      groups.get(groupKey).records.push(record);
+    }
+
+    const usedFileNames = new Set();
+    const files = [];
+
+    for (const group of groups.values()) {
+      const fileName = renderFileName(
+        saveConfiguration.fileNameTemplate,
+        group.values
+      );
+
+      if (usedFileNames.has(fileName)) {
+        throw new Error(
+          `More than one catalogue group maps to the file name "${fileName}".`
+        );
+      }
+      usedFileNames.add(fileName);
+
+      const catalogue = {
+        [configuration.data.envelope.versionField]:
+          group.metadata.version,
+        [configuration.data.envelope.manufacturerField]:
+          group.metadata.manufacturer,
+        [configuration.data.envelope.targetField]: {
+          ...group.metadata.target
+        },
+        [configuration.data.envelope.recordsField]:
+          group.records.map((record) =>
+            Object.fromEntries(
+              dataColumns.map((column) => [column.field, record[column.field]])
+            )
+          )
+      };
+
+      files.push({ name: fileName, catalogue });
+    }
+
+    return files;
+  }
+
+  function renderFileName(template, values) {
+    const output = template.replace(/\{([^}]+)\}/g, (match, field) => {
+      if (!Object.hasOwn(values, field)) {
+        throw new Error(
+          `The catalogue filename template refers to unknown field "${field}".`
+        );
+      }
+      return safeFileSegment(String(values[field]));
+    });
+
+    if (
+      output.includes("/") ||
+      output.includes("\\") ||
+      !output.endsWith(".json")
+    ) {
+      throw new Error(
+        `The generated catalogue filename "${output}" is not a safe JSON filename.`
+      );
+    }
+    return output;
+  }
+
+  function safeFileSegment(value) {
+    const safe = value
+      .trim()
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/[. ]+$/g, "");
+
+    if (safe === "") {
+      throw new Error("A catalogue file name would contain an empty segment.");
+    }
+    return safe;
+  }
+
+  async function findExistingFiles(directory, files) {
+    const existing = [];
+
+    for (const file of files) {
+      try {
+        await directory.getFileHandle(file.name);
+        existing.push(file.name);
+      } catch (error) {
+        if (error?.name !== "NotFoundError") {
+          throw error;
+        }
+      }
+    }
+
+    return existing;
+  }
+
+  function requestOverwritePermission(fileNames) {
+    overwriteList.replaceChildren(
+      ...fileNames.map((fileName) => {
+        const item = document.createElement("li");
+        item.textContent = fileName;
+        return item;
+      })
+    );
+
+    return new Promise((resolve) => {
+      overwriteDialog.addEventListener(
+        "close",
+        () => {
+          resolve(overwriteDialog.returnValue === "overwrite");
+        },
+        { once: true }
+      );
+      overwriteDialog.showModal();
+    });
   }
 
   function clearRecords() {
@@ -882,6 +1354,7 @@
     }
     numericFilterTimers.clear();
     records = [];
+    catalogueMetadata.clear();
     pageIndex = 1;
     closeDetailsDialog();
     closeFilterDialog();
@@ -979,7 +1452,7 @@
   }
 
   function openDetails(recordId, returnFocus) {
-    currentDetailsRecordId = String(recordId);
+    currentDetailsRecordId = recordId;
     detailsReturnFocus = returnFocus;
     if (!renderDetails()) {
       return;
@@ -992,8 +1465,7 @@
   function renderDetails() {
     const processedRecords = getProcessedRecords();
     const recordIndex = processedRecords.findIndex(
-      (record) =>
-        String(record[configuration.recordIdField]) === currentDetailsRecordId
+      (record) => recordIdentityKey(record) === currentDetailsRecordId
     );
 
     if (recordIndex < 0) {
@@ -1030,8 +1502,7 @@
   function changeDetailsRecord(offset) {
     const processedRecords = getProcessedRecords();
     const currentIndex = processedRecords.findIndex(
-      (record) =>
-        String(record[configuration.recordIdField]) === currentDetailsRecordId
+      (record) => recordIdentityKey(record) === currentDetailsRecordId
     );
     const nextIndex = currentIndex + offset;
 
@@ -1039,9 +1510,7 @@
       return;
     }
 
-    currentDetailsRecordId = String(
-      processedRecords[nextIndex][configuration.recordIdField]
-    );
+    currentDetailsRecordId = recordIdentityKey(processedRecords[nextIndex]);
     renderDetails();
   }
 

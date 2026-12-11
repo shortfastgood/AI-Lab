@@ -264,13 +264,12 @@
 
   .tracks-table .column--article-number,
   .tracks-table .column--material-code,
-  .tracks-table .column--scale,
-  .tracks-table .column--scale-ratio {
+  .tracks-table .column--scale {
     white-space: nowrap;
   }
 
   .tracks-table .column--section-type,
-  .tracks-table .column--electrical-system {
+  .tracks-table .column--manufacturer {
     overflow-wrap: anywhere;
   }
 
@@ -280,9 +279,7 @@
   .tracks-table .column--secondary-angle,
   .tracks-table .column--material-code,
   .tracks-table .column--scale,
-  .tracks-table .column--scale-ratio,
-  .tracks-table .column--gauge,
-  .tracks-table .column--electrical-system {
+  .tracks-table .column--manufacturer {
     display: none;
   }
 
@@ -345,8 +342,7 @@
       width: 10%;
     }
 
-    .tracks-table .column--material-code,
-    .tracks-table .column--gauge {
+    .tracks-table .column--material-code {
       display: table-cell;
       width: 7%;
     }
@@ -356,14 +352,9 @@
       width: 5%;
     }
 
-    .tracks-table .column--scale-ratio {
+    .tracks-table .column--manufacturer {
       display: table-cell;
-      width: 7%;
-    }
-
-    .tracks-table .column--electrical-system {
-      display: table-cell;
-      width: 12%;
+      width: 15%;
     }
 
     .tracks-table .column--action {
@@ -503,6 +494,19 @@
   .tracks-error-message {
     padding: 0 var(--space-lg) var(--space-lg);
     line-height: 1.6;
+  }
+
+  .tracks-overwrite-list {
+    display: grid;
+    gap: var(--space-xs);
+    margin: var(--space-md) 0 0;
+    padding-left: 1.25rem;
+  }
+
+  .tracks-overwrite-list li {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 47rem) {
