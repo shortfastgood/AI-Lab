@@ -164,7 +164,7 @@
     },
     {
       "field": "angle_degrees",
-      "label": "Angle Degrees",
+      "label": "Angle °",
       "type": "numeric",
       "className": "column--angle",
       "widthByProfile": {
@@ -177,7 +177,7 @@
     },
     {
       "field": "secondary_angle_degrees",
-      "label": "Secondary Angle Degrees",
+      "label": "Secondary Angle °",
       "type": "numeric",
       "className": "column--secondary-angle",
       "widthByProfile": {
