@@ -271,6 +271,8 @@ The `data` object `MUST` declare `recordFormat`. A catalogue-envelope format `MU
 * A generated fallback label `MAY` replace underscores with spaces.
 * Regular fallback words `SHOULD` use an uppercase initial letter.
 * The measurement units `mm`, `cm`, `dm`, and `m` `MAY` render as `MM`, `CM`, `DM`, and `M` when the table's labeling rules declare them.
+* A user-facing angular measurement label `MUST` use the degree sign `°` (`&deg;`, `&#176;`, or U+00B0) instead of the words `Degree` or `Degrees`.
+* A degree-sign display rule `MUST NOT` rename data properties such as `angle_degrees`; it applies only to visible and accessible text labels.
 * A formatter `MUST NOT` change filtering semantics or record identity.
 * Numeric treatment `SHOULD` use end alignment and tabular numerals.
 * Text treatment `MUST` declare wrap, truncate, or word-break behavior when the default is unsuitable.

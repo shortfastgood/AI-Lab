@@ -126,7 +126,7 @@ The JSON configuration is authoritative for:
 
 Treat the profile widths and details-dialog choice as draft choices. The page size is confirmed at 25. Revise approved values in `tracks-table.json`, regenerate the static artifacts, and update the review results.
 
-Each input file is one catalogue envelope with `version`, `manufacturer`, `target`, and `data`. The table expands `data` into six component columns and appends `Scale` and `Manufacturer`. Manufacturer, Scale, Article Number, Section Type, and Length MM are required. Missing Angle Degrees or Secondary Angle Degrees use `0`; missing or empty Material Code uses `""`.
+Each input file is one catalogue envelope with `version`, `manufacturer`, `target`, and `data`. The table expands `data` into six component columns and appends `Scale` and `Manufacturer`. Manufacturer, Scale, Article Number, Section Type, and Length MM are required. Missing Angle &deg; or Secondary Angle &deg; use `0`; missing or empty Material Code uses `""`.
 
 The record identity is the tuple Manufacturer / Article Number. Scale is display and catalogue-group context, not identity. Load merges each valid selected batch into the existing browser-memory list and applies the files in order. If the same Manufacturer / Article Number appears more than once, the last loaded record replaces the earlier record without discarding unrelated records.
 
