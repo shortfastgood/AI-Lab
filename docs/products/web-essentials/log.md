@@ -1,5 +1,9 @@
 # Product Update Log
 
+## 2026-12-11
+* **Refined Tracks Load rules**: Defined Manufacturer / Article Number as the unique record identity, made Manufacturer, Scale, Article Number, Section Type, and Length mandatory, defaulted omitted angles to zero, allowed empty material codes, and changed additional Loads to atomic additive merges with last-loaded-wins duplicate handling.
+* **Adapted tracks catalogue format**: Updated the Web Essentials table contract, tracks configuration, generated table, and Small Tracks runtime for catalogue envelopes. Load expands data rows with manufacturer/scale; Save writes one `<manufacturer>-<scale>.json` catalogue per group to a chosen directory with overwrite confirmation.
+
 ## 2026-12-10
 * **Generated tracks table**: Applied the Web Essentials tracks configuration and instructions to the Small Tracks page with a static 25-row table, local JSON validator, in-memory Load/Save/Clear flow, responsive profiles, sorting, filters, and modal details.
 * **Confirmed tracks page size**: Set the Tracks table `pageSize` to 25 for generation and marked the value as designer-confirmed.

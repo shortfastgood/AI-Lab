@@ -14,7 +14,7 @@ sources:
 
 These instructions apply only to the tracks table. Shared rules and alternatives remain in [Responsive Table Architecture](table-architecture.md) and [Responsive Table Specifications](table-specs.md). The instance design is [tracks-table.json](tracks-table.json); do not copy it into either shared document.
 
-The referenced Märklin data identifies the representative record source and field model.[^maerklin-c-track-data] It is provenance for authoring, not a runtime URL. Runtime records come from JSON files selected by the user and are held in browser memory.
+The referenced Märklin file identifies the representative catalogue envelope and field model.[^maerklin-c-track-data] It is provenance for authoring, not a runtime URL. Runtime catalogue files come from user selection and are held in browser memory.
 
 ## Authoring inputs
 
@@ -24,7 +24,7 @@ Use:
 * the shared table architecture and specifications;
 * the existing `tracks.html` page;
 * the shared `styles.css` and `app.js`;
-* representative JSON data files for authoring and validation tests.
+* representative catalogue-envelope JSON files for authoring and validation tests.
 
 Runtime records are selected by the user. Do not fetch the provenance URL from the browser and do not complete missing values from assumptions.
 
@@ -104,7 +104,7 @@ Each ratio exceeds the WCAG 2.2 AA `4.5:1` normal-text threshold. Recalculate th
 
 The JSON configuration is authoritative for:
 
-* the 10 configured fields and their order;
+* six fields from each component `data` object, followed by `scale` and `manufacturer`;
 * the `article_number` record identifier;
 * Compact, Medium, and Wide profile boundaries;
 * visible columns in each profile;
@@ -113,23 +113,30 @@ The JSON configuration is authoritative for:
 * the hidden-filter dialog with `filters`, `Apply`, and `Cancel`; it lists every configured filter;
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
-* the modal details dialog with vertical scrolling, Previous, Next, and Close;
+* the modal details dialog with Manufacturer / Article Number identity, vertical scrolling, Previous, Next, and Close;
 * the `small-tracks-zebra` visual design and its light/dark contrast measurements;
 * user-selected multi-file JSON loading;
 * one browser-memory record list;
-* atomic validation and replacement;
-* full-list JSON saving and data clearing;
+* atomic validation and additive merge;
+* grouped catalogue saving by manufacturer and scale;
+* last-loaded-wins replacement by Manufacturer and Article Number;
 * `pageSize: 25` (confirmed by the designer on 2026-12-10);
 * client-side paging;
 * the `humanize-identifier` formatters.
 
-Treat the profile widths, page size, and details-dialog choice as draft choices for this table. Revise them in `tracks-table.json`, regenerate the static artifacts, and update the review results when a different choice is approved.
+Treat the profile widths and details-dialog choice as draft choices. The page size is confirmed at 25. Revise approved values in `tracks-table.json`, regenerate the static artifacts, and update the review results.
+
+Each input file is one catalogue envelope with `version`, `manufacturer`, `target`, and `data`. The table expands `data` into six component columns and appends `Scale` and `Manufacturer`. Manufacturer, Scale, Article Number, Section Type, and Length MM are required. Missing Angle Degrees or Secondary Angle Degrees use `0`; missing or empty Material Code uses `""`.
+
+The record identity is the tuple Manufacturer / Article Number. Scale is display and catalogue-group context, not identity. Load merges each valid selected batch into the existing browser-memory list and applies the files in order. If the same Manufacturer / Article Number appears more than once, the last loaded record replaces the earlier record without discarding unrelated records.
+
+Save reverses the view: it groups rows by manufacturer and scale, restores the target metadata, and writes the six normalized component fields into each group's `data` array.
 
 ## HTML procedure
 
 1. Add one `tracks-table-region` section after the intro.
 2. Keep the table caption and region heading descriptive.
-3. Generate the first `<thead>` row with the 10 data-column labels in configuration order.
+3. Generate the first `<thead>` row with the six data fields, then `Scale`, `Manufacturer`, and `Action`.
 4. Render each data-column label as a native sort button.
 5. Use static text, not a button, for the final `Action` heading.
 6. Generate the second `<thead>` row with a Section Type `<select>` filter below its data column.
@@ -176,15 +183,25 @@ The script must:
 * read `tracks-table.json` or its exact generated `file:` snapshot once during initialization;
 * start with an empty in-memory `records` list;
 * open a native multiple-file JSON chooser from `Load`;
-* validate every selected file and every record before committing any data;
-* consolidate the selected arrays into one list and reject duplicate `article_number` values;
-* replace the in-memory list atomically only after the complete batch succeeds;
+* validate each selected catalogue envelope and every component before committing data;
+* require Manufacturer, Scale, Article Number, Section Type, and Length MM;
+* normalize missing angle fields to `0`;
+* normalize missing Material Code to an empty string and accept an explicitly empty Material Code;
+* retain one version/manufacturer/target metadata set per manufacturer and scale;
+* reject conflicting metadata for files that belong to the same manufacturer/scale group;
+* copy manufacturer and target `scale` into every display row;
+* merge selected catalogue `data` arrays into the existing list by Manufacturer / Article Number;
+* replace an earlier duplicate with the last record loaded in file and array order;
+* commit the merged in-memory list atomically only after the complete batch succeeds;
 * keep the current valid list unchanged after a failed load;
-* save the complete in-memory list as a JSON array through a native save dialog or download fallback;
+* group records by manufacturer and scale for Save;
+* rebuild each output catalogue envelope with version, manufacturer, target, and data;
+* write `<manufacturer>-<scale>.json` into one user-selected directory;
+* ask once for permission to overwrite any generated filenames already in that directory;
 * clear memory, rows, paging state, and open details from `Clear`;
 * show file, parse, validation, and save failures in the modal error dialog;
-* validate every runtime record against all configured fields;
-* preserve `article_number` as row identity;
+* validate every runtime component against the configured required fields, defaults, and allowed values;
+* preserve row identity from manufacturer and `article_number`;
 * render rows, details, filters, and pages;
 * apply exact case-insensitive matching for the Section Type enumeration;
 * sort text fields alphabetically and numeric fields numerically;
@@ -196,9 +213,10 @@ The script must:
 * show at most the designer-confirmed `pageSize` records per page;
 * keep `pageSize` fixed at the designer-confirmed value;
 * announce result, error, and page status;
-* restore focus after closing details.
+* restore focus after closing details;
 * navigate previous/next records in the active filtered and sorted record set;
 * keep details content in a vertically scrollable modal list;
+* include Manufacturer and Article Number in the accessible row-action name and dialog title;
 * close details and restore focus to the originating action.
 
 The script must not:
@@ -228,7 +246,8 @@ Generate only:
 5. A test report for every configured profile boundary and interaction.
 
 Requirements:
-- Preserve the configured 10-column order and article_number identity.
+- Preserve the six data fields in data order, then Scale, Manufacturer, and Action.
+- Use record identity: manufacturer and article_number.
 - Before implementation, ask the designer for the maximum number of data rows per page.
 - Use the confirmed page size of 25. Reject future values below 10.
 - Render the first header row as labels and the second header row as filters.
@@ -261,9 +280,16 @@ Requirements:
 - Recalculate and report contrast if any referenced Small Tracks color token changes.
 - Copy tracks-table.json beside the page and use it once as the runtime validator.
 - Under file:, embed an exact generated snapshot of tracks-table.json.
-- Let Load choose multiple JSON files, validate all of them, and commit one merged list atomically.
-- Reject duplicate article_number values unless the reviewed design changes the merge policy.
-- Save all in-memory records, not only the filtered or paged view.
+- Let Load choose multiple JSON files, validate all of them, and atomically merge them into current memory.
+- Expand each catalogue envelope into display rows with manufacturer and scale.
+- Keep unrelated current records and replace an earlier manufacturer/article-number identity with the last loaded record.
+- Require Manufacturer, Scale, Article Number, Section Type, and Length MM.
+- Default missing angles to zero.
+- Allow an empty Material Code.
+- Save one catalogue envelope per manufacturer/scale group into a user-selected directory.
+- Use `<manufacturer>-<scale>.json` for each generated file.
+- Ask for overwrite permission when generated filenames already exist.
+- Exclude manufacturer and scale from each saved data record.
 - Clear memory, rows, details, and paging state without modifying source files.
 - Show load, save, parse, and validation errors in a human-readable modal dialog.
 - Load all generated assets through local relative paths.
@@ -282,15 +308,21 @@ Test:
 * immediately below and at `72rem`;
 * Compact visibility: Article Number and Action;
 * Medium visibility: the first five fields and Action;
-* Wide visibility: all 10 fields and the Action column;
+* Wide visibility: six data fields, Scale, Manufacturer, and Action;
 * normal-text contrast for header, odd, and even backgrounds in both light and dark themes;
 * no horizontal or vertical cell borders;
 * the longest representative value in every visible field;
 * 25-row paging, the final partial page, and an empty result;
-* Load of one valid JSON file and of several valid JSON files;
+* Load of one valid catalogue envelope and of several valid envelopes;
+* additive Load that retains current records not present in the new selection;
 * Load rollback after one selected file fails validation;
-* duplicate `article_number` rejection;
-* Save output as one complete JSON array independent of filters and page;
+* last-loaded-wins replacement for duplicate manufacturer/article-number identities;
+* acceptance of the same article number from different manufacturers;
+* rejection when Manufacturer, Scale, Article Number, Section Type, or Length MM is missing;
+* defaults of `0` for omitted angles and `""` for omitted or empty material code;
+* grouped catalogue output with one file per manufacturer and scale;
+* overwrite confirmation for existing generated filenames;
+* no writes when overwrite permission is cancelled;
 * Clear of table rows, in-memory records, details, and page state;
 * configuration load in HTTP(S) and the exact generated snapshot under `file:`;
 * invalid records with a missing configured field or wrong type;

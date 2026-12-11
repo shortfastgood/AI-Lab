@@ -5,7 +5,7 @@ description: Shared architecture for responsive, application-styled table varian
 status: draft
 generated:
   by: process:llmwiki-maintenance
-  at: "2026-12-10T11:36:33.960+01:00"
+  at: "2026-12-11T11:09:52.659+01:00"
 ---
 # Responsive Table Architecture
 
@@ -337,6 +337,7 @@ A concise structural example is:
   "schemaVersion": 1,
   "name": "example",
   "recordIdField": "record_id",
+  "recordIdentityFields": ["record_id"],
   "design": {
     "variant": "spreadsheet",
     "density": "compact",
@@ -357,13 +358,14 @@ A concise structural example is:
     "storage": "browser-memory",
     "loadMode": "replace",
     "mergeMode": "single-list",
-    "duplicateRecordId": "reject"
+    "duplicateIdentity": "reject"
   },
   "columns": [
     {
       "field": "record_id",
       "label": "Record ID",
-      "type": "text"
+      "type": "text",
+      "source": "data"
     }
   ],
   "profiles": [
@@ -386,6 +388,11 @@ A concise structural example is:
     "title": "Table Data Error",
     "closeLabel": "Close"
   },
+  "overwriteDialog": {
+    "title": "Overwrite catalogue files?",
+    "cancelLabel": "Cancel",
+    "overwriteLabel": "Overwrite"
+  },
   "paging": {
     "mode": "none"
   },
@@ -402,17 +409,65 @@ The schema can gain fields when a table variant needs a documented capability. U
 
 ## In-memory data and file operations
 
-The table has one authoritative in-memory collection named `records`. Initialization starts with an empty collection unless the page explicitly defines another reviewed source. Refresh, filter, sort, details navigation, paging, and Save derive from `records`; they do not reread a data file.
+The table has one authoritative display collection named `records`. Initialization starts with an empty collection unless the page explicitly defines another reviewed source. Refresh, filter, sort, details navigation, paging, and Save derive from `records`; they do not reread a data file. A catalogue-envelope table also keeps one metadata map for the manufacturer/scale groups needed to reconstruct Save output.
 
 The `Load`, `Save`, and `Clear` controls operate as follows:
 
-* **Load** opens the operating system's file chooser, allows one or more JSON files, reads them, validates them, and replaces `records` with one merged list after the complete batch succeeds.
-* **Save** serializes all records in memory, not only the current filter or page, and lets the user choose a JSON output file.
+* **Load** opens the operating system's file chooser, allows one or more JSON files, reads them, validates them, and applies the configured replace or merge policy after the complete batch succeeds.
+* **Save** serializes all records in memory according to the configured output mode.
 * **Clear** empties `records`, clears the rendered body, closes row details, and resets paging to page one. It does not delete or modify any source file.
 
 Load is atomic. The previous `records` value remains available until every selected file has parsed and passed validation. If any file fails, the table shows one human-readable modal error and keeps the previous data unchanged.
 
-Each selected file must contain one top-level flat JSON array. Load reads arrays in picker order and appends them to one new list. The list is committed as a whole. A duplicate `recordIdField` across selected files is a validation error unless the table configuration declares another reviewed merge policy.
+`recordFormat` selects the input contract:
+
+* `flat-json-array`: each file contains one top-level array; Load appends each array to the merged list.
+* `catalogue-envelope`: each file contains a single object with configured version, manufacturer, target, and data fields. Load validates the envelope, copies each configured data field into one display row, augments that row with configured target and manufacturer fields, and appends the expanded rows to the merged list.
+
+The load transaction is atomic. The previous `records` value remains unchanged if any selected file is invalid. `loadMode` defines whether a valid batch replaces the current collection or starts from it:
+
+* `replace`: build the next collection only from the selected batch;
+* `merge`: start with the current collection and merge the selected records in picker and file order.
+
+`recordIdentityFields` declares the business identity. A track record, for example, uses `["manufacturer", "article_number"]`, so the same article number from another manufacturer remains distinct and Scale does not enter the identity.
+
+`duplicateIdentity` defines the conflict policy. Supported policies must be reviewed for the instance:
+
+* `reject`: reject the complete batch when the next collection contains a duplicate identity;
+* `last-loaded-wins`: replace the earlier value with the last record read in file order.
+
+An upsert merge applies the duplicate policy to current memory, to records within one file, and to records across selected files. It must not discard unrelated current records.
+
+An envelope table keeps catalogue metadata separately from display rows. If several selected files map to the same manufacturer/scale catalogue, their metadata must agree before the rows are merged.
+
+The tracks catalogue uses this shape:
+
+```json
+{
+  "version": "1.0.0",
+  "manufacturer": "Märklin",
+  "target": {
+    "scale": "H0",
+    "scale_ratio": "1:87",
+    "gauge_mm": 16.5,
+    "electrical_system": "ac_centre_rail"
+  },
+  "data": [
+    {
+      "article_number": "20224",
+      "section_type": "curve",
+      "length_mm": 185.55,
+      "angle_degrees": 24.3,
+      "secondary_angle_degrees": 0,
+      "material_code": "C"
+    }
+  ]
+}
+```
+
+The table displays the six component fields from `data` in their declared order. It then appends configured context columns, currently `scale` from `target` and `manufacturer` from the envelope. The same context values provide the grouped-Save fields.
+
+For Tracks, `manufacturer`, `scale`, `article_number`, `section_type`, and `length_mm` must be present and valid. Missing angle fields use the configured numeric default `0`, and missing or empty material code uses the configured text default `""`. Normalized values become part of the authoritative display record and are serialized with that form during Save.
 
 Runtime loading does not persist records automatically. A page reload returns the table to its declared initial state. Save is the explicit way to create a durable local file.
 
@@ -435,24 +490,40 @@ The embedded snapshot and copied JSON file must be generated from the same sourc
 Prefer the browser File System Access API when it is available:
 
 * `showOpenFilePicker({ multiple: true })` for Load;
-* `showSaveFilePicker()` for Save.
+* `showDirectoryPicker({ mode: "readwrite" })` for grouped Save;
+* `showSaveFilePicker()` only for a single-file Save mode.
 
-Use native `<input type="file" multiple accept=".json,application/json">` as the Load fallback. Use a JSON `Blob` and an `<a download>` fallback for Save. The fallback may use the browser's standard download prompt instead of the File System Access save dialog.
+Use native `<input type="file" multiple accept=".json,application/json">` as the Load fallback. A grouped-catalogue Save requires a writable directory and does not silently replace the folder requirement with unrelated per-file downloads.
 
-These calls require a user activation. They do not need a server, package, framework, or external service.
+These calls require a user activation. They do not need a server, package, framework, or external service. When the directory API is unavailable, show a human-readable error instead of writing to an unexpected location.
 
-Cancelling either file picker is a normal user action. It does not clear memory, rerender with empty data, or show an error.
+Cancelling any file or directory picker is a normal user action. It does not clear memory, rerender with empty data, or show an error.
+
+### Grouped catalogue Save
+
+A grouped-catalogue table declares:
+
+* one or more grouping fields, for example `["manufacturer", "scale"]`;
+* a filename template, for example `{manufacturer}-{scale}.json`;
+* the fields copied from each display row back to the envelope `data` array;
+* the retained catalogue metadata used to rebuild `version`, `manufacturer`, and `target`.
+
+Save first prepares every output catalogue and filename. It then asks the user for one target directory. If that directory already contains any generated filename, the application must list those files in a modal confirmation and request permission to overwrite them all. Cancellation performs no writes.
+
+After permission, each group is serialized as a complete catalogue envelope. Display-only augmented fields such as `scale` and `manufacturer` are not duplicated inside the `data` records.
 
 ### Validation and user errors
 
-The local configuration validates:
+The local configuration validates the selected record format:
 
-* the data root is a JSON array;
-* each entry is an object;
-* every configured field exists;
+* a flat-array root or a complete configured catalogue envelope;
+* envelope version, manufacturer, target, and data fields for catalogue files;
+* every required configured data field exists;
+* every optional data field has a declared default or explicitly supported empty value;
+* required target fields and allowed values;
 * every value matches the configured `type`;
 * numeric values are finite and satisfy documented constraints;
-* the `recordIdField` is present and unique;
+* the composite record identity is present and unique;
 * configured enum values are accepted values.
 
 A parse, file-read, configuration, or record-validation failure opens a modal error dialog:

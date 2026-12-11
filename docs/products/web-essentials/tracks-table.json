@@ -3,8 +3,12 @@
   "name": "tracks",
   "title": "Tracks",
   "status": "draft",
-  "description": "Responsive table for Märklin C-track records.",
+  "description": "Responsive table for manufacturer track-catalogue records.",
   "recordIdField": "article_number",
+  "recordIdentityFields": [
+    "manufacturer",
+    "article_number"
+  ],
   "design": {
     "variant": "small-tracks-zebra",
     "density": "comfortable",
@@ -53,17 +57,54 @@
     }
   },
   "data": {
-    "recordFormat": "flat-json-array",
+    "recordFormat": "catalogue-envelope",
+    "envelope": {
+      "versionField": "version",
+      "manufacturerField": "manufacturer",
+      "targetField": "target",
+      "recordsField": "data",
+      "formatVersion": "1.0.0",
+      "targetFields": [
+        {
+          "field": "scale",
+          "type": "text"
+        },
+        {
+          "field": "scale_ratio",
+          "type": "text"
+        },
+        {
+          "field": "gauge_mm",
+          "type": "numeric"
+        },
+        {
+          "field": "electrical_system",
+          "type": "text",
+          "allowedValues": [
+            "ac_centre_rail",
+            "dc_two_rail"
+          ]
+        }
+      ]
+    },
     "runtimeDelivery": "user-selected-json-files",
     "storage": "browser-memory",
     "initialRecords": "empty",
-    "loadMode": "replace",
-    "mergeMode": "single-list",
+    "loadMode": "merge",
+    "mergeMode": "upsert-by-identity",
     "multipleFiles": true,
     "atomicLoad": true,
-    "duplicateRecordId": "reject",
-    "saveScope": "all-memory-records",
-    "suggestedSaveName": "tracks-data.json",
+    "duplicateIdentity": "last-loaded-wins",
+    "save": {
+      "mode": "grouped-catalogues",
+      "groupBy": [
+        "manufacturer",
+        "scale"
+      ],
+      "fileNameTemplate": "{manufacturer}-{scale}.json",
+      "overwrite": "confirm",
+      "directoryPicker": true
+    },
     "sourceStatus": "user-selected-at-runtime",
     "provenance": {
       "resource": "https://github.com/shortfastgood/Hobby-Railway/blob/8157bb9251901aefccb17f79ead19f8b56d38d89/data/tracks/maerklin-c-tracks.json",
@@ -91,7 +132,9 @@
       "label": "Article Number",
       "type": "text",
       "className": "column--article-number",
-      "textBehavior": "nowrap"
+      "textBehavior": "nowrap",
+      "source": "data",
+      "required": true
     },
     {
       "field": "section_type",
@@ -103,7 +146,9 @@
         "wide": "8rem"
       },
       "textBehavior": "wrap-anywhere",
-      "formatter": "humanize-identifier"
+      "formatter": "humanize-identifier",
+      "source": "data",
+      "required": true
     },
     {
       "field": "length_mm",
@@ -113,7 +158,9 @@
       "widthByProfile": {
         "medium": "6rem",
         "wide": "6rem"
-      }
+      },
+      "source": "data",
+      "required": true
     },
     {
       "field": "angle_degrees",
@@ -123,7 +170,10 @@
       "widthByProfile": {
         "medium": "6rem",
         "wide": "6rem"
-      }
+      },
+      "source": "data",
+      "required": false,
+      "default": 0
     },
     {
       "field": "secondary_angle_degrees",
@@ -133,7 +183,10 @@
       "widthByProfile": {
         "medium": "8rem",
         "wide": "8rem"
-      }
+      },
+      "source": "data",
+      "required": false,
+      "default": 0
     },
     {
       "field": "material_code",
@@ -143,7 +196,16 @@
       "widthByProfile": {
         "wide": "6rem"
       },
-      "textBehavior": "nowrap"
+      "textBehavior": "nowrap",
+      "source": "data",
+      "required": false,
+      "default": "",
+      "allowEmpty": true,
+      "allowedValues": [
+        "M",
+        "K",
+        "C"
+      ]
     },
     {
       "field": "scale",
@@ -151,39 +213,23 @@
       "type": "text",
       "className": "column--scale",
       "widthByProfile": {
-        "wide": "6rem"
+        "wide": "5rem"
       },
-      "textBehavior": "nowrap"
+      "textBehavior": "nowrap",
+      "source": "target",
+      "required": true
     },
     {
-      "field": "scale_ratio",
-      "label": "Scale Ratio",
+      "field": "manufacturer",
+      "label": "Manufacturer",
       "type": "text",
-      "className": "column--scale-ratio",
+      "className": "column--manufacturer",
       "widthByProfile": {
-        "wide": "7rem"
-      },
-      "textBehavior": "nowrap"
-    },
-    {
-      "field": "gauge_mm",
-      "label": "Gauge MM",
-      "type": "numeric",
-      "className": "column--gauge",
-      "widthByProfile": {
-        "wide": "6rem"
-      }
-    },
-    {
-      "field": "electrical_system",
-      "label": "Electrical System",
-      "type": "text",
-      "className": "column--electrical-system",
-      "widthByProfile": {
-        "wide": "10rem"
+        "wide": "9rem"
       },
       "textBehavior": "wrap-anywhere",
-      "formatter": "humanize-identifier"
+      "source": "manufacturer",
+      "required": true
     }
   ],
   "profiles": [
@@ -221,9 +267,7 @@
         "secondary_angle_degrees",
         "material_code",
         "scale",
-        "scale_ratio",
-        "gauge_mm",
-        "electrical_system"
+        "manufacturer"
       ],
       "actionsVisible": true
     }
@@ -236,15 +280,54 @@
       "control": "select",
       "enumeration": true,
       "enumValues": [
-        { "value": "buffer_stop_track", "label": "Buffer Stop Track" },
-        { "value": "connector", "label": "Connector" },
-        { "value": "crossing", "label": "Crossing" },
-        { "value": "curve", "label": "Curve" },
-        { "value": "straight", "label": "Straight" },
-        { "value": "switching_track", "label": "Switching Track" },
-        { "value": "transition", "label": "Transition" },
-        { "value": "turnout", "label": "Turnout" },
-        { "value": "uncoupling_track", "label": "Uncoupling Track" }
+        {
+          "value": "buffer_stop_track",
+          "label": "Buffer Stop Track"
+        },
+        {
+          "value": "connector",
+          "label": "Connector"
+        },
+        {
+          "value": "crossing",
+          "label": "Crossing"
+        },
+        {
+          "value": "curve",
+          "label": "Curve"
+        },
+        {
+          "value": "contact_track",
+          "label": "Contact Track"
+        },
+        {
+          "value": "flexible",
+          "label": "Flexible"
+        },
+        {
+          "value": "isolation_track",
+          "label": "Isolation Track"
+        },
+        {
+          "value": "straight",
+          "label": "Straight"
+        },
+        {
+          "value": "switching_track",
+          "label": "Switching Track"
+        },
+        {
+          "value": "transition",
+          "label": "Transition"
+        },
+        {
+          "value": "turnout",
+          "label": "Turnout"
+        },
+        {
+          "value": "uncoupling_track",
+          "label": "Uncoupling Track"
+        }
       ],
       "enumSort": "alphabetical",
       "match": "exact",
@@ -270,7 +353,7 @@
       "name": "save",
       "label": "Save",
       "control": "button",
-      "fileMode": "save-json"
+      "fileMode": "save-catalogue-directory"
     },
     {
       "name": "clear",
@@ -283,6 +366,11 @@
     "title": "Tracks Data Error",
     "closeLabel": "Close"
   },
+  "overwriteDialog": {
+    "title": "Overwrite catalogue files?",
+    "cancelLabel": "Cancel",
+    "overwriteLabel": "Overwrite"
+  },
   "actions": [
     {
       "name": "details",
@@ -294,7 +382,7 @@
   "details": {
     "mode": "dialog",
     "fieldOrder": "configuration",
-    "titleTemplate": "Article Number {article_number}",
+    "titleTemplate": "Article Number {article_number} - {manufacturer}",
     "presentation": {
       "scroll": "vertical",
       "maxListHeight": "60vh",
@@ -320,9 +408,7 @@
       "secondary_angle_degrees",
       "material_code",
       "scale",
-      "scale_ratio",
-      "gauge_mm",
-      "electrical_system"
+      "manufacturer"
     ],
     "excludedFields": [
       "action"
@@ -330,30 +416,39 @@
   },
   "validation": {
     "rejectInvalidRecords": true,
-    "requiredFields": "all-configured-columns",
-    "rejectDuplicateRecordIds": true,
+    "requiredFields": "configured-required-fields",
+    "applyDefaults": true,
+    "rejectDuplicateIdentities": false,
     "atomicLoad": true
   },
-  "representativeRecords": [
-    {
-      "article_number": "20224",
-      "section_type": "curve",
-      "length_mm": 185.55,
-      "angle_degrees": 24.3,
-      "secondary_angle_degrees": 0,
-      "material_code": "C",
+  "representativeCatalogue": {
+    "version": "1.0.0",
+    "manufacturer": "Märklin",
+    "target": {
       "scale": "H0",
       "scale_ratio": "1:87",
       "gauge_mm": 16.5,
       "electrical_system": "ac_centre_rail"
-    }
-  ],
+    },
+    "data": [
+      {
+        "article_number": "20224",
+        "section_type": "curve",
+        "length_mm": 185.55,
+        "angle_degrees": 24.3,
+        "secondary_angle_degrees": 0,
+        "material_code": "C"
+      }
+    ]
+  },
   "assumptions": [
     "The 40rem and 72rem profile boundaries are a draft for the tracks page.",
     "The pageSize value of 25 is a designer-confirmed table-specific choice.",
     "The table header has the data labels in the first row and the Load, Save, Clear, and contextual filters actions in the second row.",
     "The table design reuses Small Tracks brand and surface tokens, removes horizontal row borders, and alternates odd/even row backgrounds with AA text contrast in light and dark themes.",
     "The details presentation uses a native modal dialog with hidden fields, vertical scrolling, Previous, Next, and Close.",
-    "Runtime records start empty and are supplied by the user through one or more selected JSON files."
+    "Runtime records start empty and are supplied by the user through one or more selected JSON files.",
+    "A successful Load merges selected records into current memory by manufacturer and article_number; the last loaded duplicate wins.",
+    "Manufacturer, Scale, article_number, section_type, and length_mm are required. Missing angles default to zero, and material_code may be empty."
   ]
 }

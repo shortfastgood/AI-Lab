@@ -48,6 +48,7 @@ The root `MUST` contain:
 * `schemaVersion`;
 * `name`;
 * `recordIdField`;
+* `recordIdentityFields`;
 * `design`;
 * `columns`;
 * `profiles`.
@@ -63,8 +64,9 @@ The configuration `SHOULD` declare:
 * `tableActions`;
 * `formatting`;
 * runtime data delivery and provenance;
-* data merge and duplicate-ID policy;
+* data merge and duplicate-identity policy;
 * a data-error dialog;
+* an overwrite-confirmation dialog for grouped Save;
 * representative records;
 * unresolved assumptions.
 
@@ -76,7 +78,9 @@ Each `columns` entry `MUST` contain:
 * `label`;
 * `type`.
 
-Column entries `MAY` contain a CSS class, width policy, text behavior, formatter, filter, visibility override, or other reviewed treatment.
+Column entries `SHOULD` declare `source` for catalogue-envelope tables. `source` `MUST` identify whether the value comes from a component data record, target metadata, or catalogue metadata. Column entries `MAY` contain `required`, `default`, `allowEmpty`, a CSS class, width policy, text behavior, formatter, filter, visibility override, or other reviewed treatment.
+
+When a component-data column is optional, its configuration `MUST` declare the complete missing-value behavior. A `default` `MUST` have the configured column type. `allowEmpty: true` `MAY` permit an empty text value. The loader `MUST` apply the declared default before display, identity checks, filtering, sorting, and Save.
 
 Each `profiles` entry `MUST` contain:
 
@@ -86,10 +90,13 @@ Each `profiles` entry `MUST` contain:
 * an exclusive `maxWidth` or an explicitly final unbounded state.
 
 Every configured column `MUST` appear in at least one profile. The configuration order `MUST` define logical column order. The first identifier `MAY` be the first column, but the declared `recordIdField` remains authoritative.
+`recordIdentityFields` `MUST` contain the fields that form the reviewed business identity. Every identity field `MUST` be required. The identity fields `MUST NOT` include grouping metadata unless that metadata is part of record identity.
 
 The application `MUST` copy the table JSON beside its runtime assets and use the copied file as the runtime validation contract. Under HTTP(S), the application `MAY` read that file with one local same-origin request. Under `file:`, the application `MAY` use an exactly equivalent generated JSON snapshot embedded in the page because sibling-file fetch behavior is not portable. The runtime `MUST NOT` use the configuration to generate HTML, CSS, profiles, or Container Queries.
 
 A configuration change `MUST` require regeneration, validation-contract review, and update of any embedded `file:` snapshot.
+
+The `data` object `MUST` declare `recordFormat`. A catalogue-envelope format `MUST` identify the version, manufacturer, target, and component-array fields. It `MUST` also declare which target fields and component fields are validated and the grouped-Save policy.
 
 ## Visual design contract
 
@@ -191,10 +198,24 @@ A configuration change `MUST` require regeneration, validation-contract review, 
 
 * Runtime records `MUST` use the structure declared by the table configuration.
 * A flat JSON-array variant `MUST` contain one record object per row.
+* A catalogue-envelope variant `MUST` contain one root object with configured version, manufacturer, target, and data fields.
+* A catalogue-envelope `data` field `MUST` contain an array of component records.
+* Version metadata `MUST` use the configured MAJOR.MINOR.PATCH format version.
+* Manufacturer metadata `MUST` be non-empty text.
+* Target metadata `MUST` contain every configured target field and satisfy its declared type and allowed values.
+* Component records `MUST` contain every configured required `source: data` column.
+* A missing optional component field `MUST` receive its declared default before the display row is committed.
+* An optional text component field `MAY` accept an explicitly configured empty value.
+* The loader `MUST` create one display row for every component in `data`.
+* The loader `MUST` append configured target and manufacturer values to each display row without changing the source component object.
+* The display column order `MUST` begin with configured data columns and `MAY` append target or catalogue context columns.
+* Every displayed augmented field `MUST` have a documented `source`.
 * Every record `MUST` contain the properties required by the configured columns.
 * The widget `MUST` read values by configured property name.
-* The declared `recordIdField` `MUST` provide a stable row identifier.
+* The declared `recordIdField` `MUST` provide a stable base identifier.
+* `recordIdentityFields` `MUST` provide a stable unique identity for the augmented display row.
 * A record missing a required mapped property `MUST` be rejected as invalid data.
+* A declared default `MUST` match the column type and `MUST` be applied before record identity is calculated.
 * Runtime values `MUST NOT` be treated as trusted HTML.
 * A data update error `MUST NOT` replace valid data already displayed.
 * A table with `Load` `MUST` begin with the configured initial collection, normally an empty in-memory list.
@@ -209,16 +230,31 @@ A configuration change `MUST` require regeneration, validation-contract review, 
 * Cancelling Load or Save `MUST` be treated as a normal user action and `MUST NOT` clear memory, show an error, or change the table.
 * The Load chooser `MUST` accept JSON files and `MUST` allow multiple-file selection.
 * The application `SHOULD` use `showOpenFilePicker({ multiple: true })` when available and an `<input type="file" multiple>` fallback otherwise.
-* Every selected file `MUST` contain a top-level JSON array.
+* Every selected file `MUST` match the configured `recordFormat`.
+* A flat-array file `MUST` contain a top-level JSON array.
+* A catalogue-envelope file `MUST` contain a valid configured envelope and component array.
 * Every selected file and record `MUST` be validated before any new records are committed.
-* Multiple selected arrays `MUST` be consolidated into one record list in picker and file order.
-* The normal Load mode `MUST` replace the existing in-memory list only after the complete selected batch is valid.
+* Multiple selected files `MUST` be expanded and consolidated in picker and file order.
+* The configured Load mode `MUST` define whether a valid batch replaces current memory or merges into it.
+* A merge Load `MUST` retain every unrelated current record.
 * A failed multi-file load `MUST` leave the previous table and in-memory records unchanged.
-* Duplicate `recordIdField` values across the merged list `MUST` be rejected unless the instance declares another reviewed merge policy.
+* The configuration `MUST` declare one duplicate-identity policy.
+* A `reject` policy `MUST` reject a duplicate identity and preserve the previous valid memory collection.
+* A `last-loaded-wins` policy `MUST` replace an earlier record with the later record in load and file order.
+* `last-loaded-wins` `MUST` apply across current memory and all selected files, without discarding unrelated records.
 * A valid Load `MUST` reset paging to page one and rerender the table from the new list.
-* The `Save` button `MUST` serialize the complete in-memory list as a JSON array, independent of active filters, sort, or current page.
-* The application `SHOULD` use `showSaveFilePicker()` when available and a JSON `Blob` plus `<a download>` fallback otherwise.
-* Save `SHOULD` use a table-specific suggested filename.
+* A single-file Save mode `MUST` serialize the complete in-memory list according to its configured file contract.
+* A grouped-catalogue Save mode `MUST` partition records by the configured grouping fields.
+* Catalogue metadata for the same configured group `MUST` agree; conflicting versions or targets `MUST` fail the load.
+* A grouped-catalogue Save `MUST` ask the user for one writable target directory.
+* The application `SHOULD` use `showDirectoryPicker({ mode: "readwrite" })` for grouped-catalogue Save.
+* If a generated grouped file already exists, the application `MUST` list it and request permission to overwrite before writing.
+* Overwrite confirmation `MAY` cover all existing generated files in one modal request; declining `MUST` prevent every pending write.
+* Each generated catalogue filename `MUST` follow the configured template, for example `{manufacturer}-{scale}.json`.
+* The generated filename `MUST` be safe for the target filesystem and `MUST NOT` contain path traversal.
+* A grouped-catalogue Save `MUST` rebuild version, manufacturer, target, and data from retained catalogue metadata and in-memory records.
+* Augmented display fields `MUST NOT` be duplicated inside a catalogue's `data` records when they belong to manufacturer or target metadata.
+* Saving `MUST NOT` depend on the active filter, sort, or page.
 * A Save failure `MUST` leave memory and the table unchanged.
 * The `Clear` button `MUST` empty the in-memory list and rendered data rows.
 * Clear `MUST` close row details and reset paging to page one.
@@ -387,10 +423,14 @@ JavaScript `MUST NOT`:
 20. When a profile hides filterable columns, the table exposes one `filters` dialog that contains every configured filter.
 21. The filter dialog has a scrollable list and working Apply and Cancel actions that update or restore the complete filter state.
 22. Hidden-column details use a modal vertical list with Previous/Next/Close controls and correct record boundaries.
-23. Load accepts multiple JSON files atomically and consolidates valid arrays into one in-memory list.
-24. Save exports the complete in-memory list, while Clear empties memory and the rendered rows.
-25. File, parsing, and validation failures appear in a readable modal dialog and leave prior valid data unchanged.
-26. Every instance declares a page-specific design, and each supported theme has a verified normal-text contrast ratio of at least `4.5:1`.
+23. Load expands configured file formats atomically into one in-memory display list according to the configured replace or merge policy.
+24. Catalogue Load augments component data rows with manufacturer and target values without changing the source envelope's `data` schema.
+25. A last-loaded-wins merge replaces duplicate business identities in load order and retains unrelated current records.
+26. Missing optional fields receive configured typed defaults before rendering and saving.
+27. Grouped Save writes one configured catalogue file per manufacturer/scale group into a user-selected directory and requests permission before overwriting existing files.
+28. Clear empties memory and the rendered rows.
+29. File, parsing, validation, and grouped-save failures appear in a readable modal dialog and leave prior valid data unchanged.
+30. Every instance declares a page-specific design, and each supported theme has a verified normal-text contrast ratio of at least `4.5:1`.
 
 ## Open draft decisions
 
