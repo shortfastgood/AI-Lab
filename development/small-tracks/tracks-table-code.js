@@ -186,6 +186,15 @@
       throw new Error("The table configuration does not define overwrite confirmation labels.");
     }
 
+    if (
+      candidate.details?.fieldSet !== "all-configured-columns" ||
+      candidate.details?.fieldOrder !== "configuration" ||
+      candidate.details?.presentation?.backdrop !== "translucent-page" ||
+      candidate.details?.presentation?.transitionDurationMs !== 1000
+    ) {
+      throw new Error("The table configuration does not define the required details presentation.");
+    }
+
     const envelope = candidate.data.envelope;
     if (
       typeof envelope.versionField !== "string" ||
@@ -287,11 +296,36 @@
     }
 
     for (const filter of candidate.filters) {
+      const expectedControl =
+        filter?.enumeration
+          ? "select"
+          : filter?.type === "numeric"
+            ? "number"
+            : "search";
       if (
         !uniqueFields.has(filter?.field) ||
-        !["text", "numeric"].includes(filter?.type)
+        !["text", "numeric"].includes(filter?.type) ||
+        filter.control !== expectedControl ||
+        (
+          filter.type === "numeric" &&
+          !filter.enumeration &&
+          (
+            !Number.isInteger(filter.debounceMs) ||
+            filter.debounceMs < 2000
+          )
+        )
       ) {
         throw new Error("A configured filter does not map to a valid table field.");
+      }
+
+      if (
+        filter.enumeration &&
+        (
+          !Array.isArray(filter.enumValues) ||
+          filter.enumValues.length === 0
+        )
+      ) {
+        throw new Error(`The filter "${filter.field}" does not define enum values.`);
       }
     }
 
@@ -483,6 +517,7 @@
     const existingTimer = numericFilterTimers.get(filter.field);
     if (existingTimer) {
       window.clearTimeout(existingTimer);
+      numericFilterTimers.delete(filter.field);
     }
 
     const result = readFilterControl(filter, control);
@@ -495,7 +530,7 @@
     const timer = window.setTimeout(() => {
       setFilterValue(filter.field, result.value);
       numericFilterTimers.delete(filter.field);
-    }, 2000);
+    }, filter.debounceMs);
     numericFilterTimers.set(filter.field, timer);
   }
 
@@ -1076,7 +1111,12 @@
       const acceptedValues = new Set(
         filter.enumValues.map((item) => String(item.value))
       );
-      if (!acceptedValues.has(String(normalized[filter.field]))) {
+      const value = normalized[filter.field];
+      const column = columnsByField.get(filter.field);
+      if (
+        !(column?.allowEmpty && value === "") &&
+        !acceptedValues.has(String(value))
+      ) {
         throw new Error(
           `${fileName}: record ${recordNumber}, "${filter.label}", has an unsupported value.`
         );
@@ -1349,10 +1389,7 @@
   }
 
   function clearRecords() {
-    for (const timer of numericFilterTimers.values()) {
-      window.clearTimeout(timer);
-    }
-    numericFilterTimers.clear();
+    clearNumericFilterTimers();
     records = [];
     catalogueMetadata.clear();
     pageIndex = 1;
@@ -1362,7 +1399,16 @@
     tableStatus.textContent = "Table data cleared from browser memory";
   }
 
+  function clearNumericFilterTimers() {
+    for (const timer of numericFilterTimers.values()) {
+      window.clearTimeout(timer);
+    }
+    numericFilterTimers.clear();
+  }
+
   function openFilterDialog() {
+    clearNumericFilterTimers();
+    syncInlineFilterControls();
     filterReturnFocus = filtersButton;
     filterList.replaceChildren();
 
@@ -1401,7 +1447,9 @@
     if (filter.type === "numeric") {
       if (Number.isFinite(filter.min)) control.min = String(filter.min);
       if (Number.isFinite(filter.max)) control.max = String(filter.max);
-      if (Number.isFinite(filter.step)) control.step = String(filter.step);
+      if (filter.step === "any" || Number.isFinite(filter.step)) {
+        control.step = String(filter.step);
+      }
     }
 
     return control;

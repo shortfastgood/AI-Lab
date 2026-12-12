@@ -278,6 +278,53 @@
 }
 
 @layer components {
+  dialog {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.985);
+    transition:
+      opacity 1s ease,
+      transform 1s ease,
+      display 1s allow-discrete,
+      overlay 1s allow-discrete;
+  }
+
+  dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  dialog::backdrop {
+    opacity: 0;
+    background: color-mix(in oklch, var(--color-bg-app) 55%, transparent);
+    backdrop-filter: blur(3px);
+    transition:
+      opacity 1s ease,
+      display 1s allow-discrete,
+      overlay 1s allow-discrete;
+  }
+
+  dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.985);
+    }
+
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog,
+    dialog::backdrop {
+      transition-duration: 0.01ms;
+    }
+  }
+
   .brand {
     display: flex;
     align-items: center;
