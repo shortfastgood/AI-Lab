@@ -274,6 +274,14 @@
   ],
   "filters": [
     {
+      "field": "article_number",
+      "label": "Article Number",
+      "type": "text",
+      "control": "search",
+      "match": "prefix",
+      "caseSensitive": false
+    },
+    {
       "field": "section_type",
       "label": "Section Type",
       "type": "text",
@@ -332,6 +340,58 @@
       "enumSort": "alphabetical",
       "match": "exact",
       "caseSensitive": false
+    },
+    {
+      "field": "length_mm",
+      "label": "Length MM",
+      "type": "numeric",
+      "control": "number",
+      "match": "exact",
+      "step": "any",
+      "debounceMs": 2000
+    },
+    {
+      "field": "angle_degrees",
+      "label": "Angle °",
+      "type": "numeric",
+      "control": "number",
+      "match": "exact",
+      "step": "any",
+      "debounceMs": 2000
+    },
+    {
+      "field": "secondary_angle_degrees",
+      "label": "Secondary Angle °",
+      "type": "numeric",
+      "control": "number",
+      "match": "exact",
+      "step": "any",
+      "debounceMs": 2000
+    },
+    {
+      "field": "material_code",
+      "label": "Material Code",
+      "type": "text",
+      "control": "select",
+      "enumeration": true,
+      "enumValues": [
+        {
+          "value": "C",
+          "label": "C"
+        },
+        {
+          "value": "K",
+          "label": "K"
+        },
+        {
+          "value": "M",
+          "label": "M"
+        }
+      ],
+      "enumSort": "alphabetical",
+      "emptyLabel": "All",
+      "match": "exact",
+      "caseSensitive": false
     }
   ],
   "hiddenFilterDialog": {
@@ -381,11 +441,14 @@
   ],
   "details": {
     "mode": "dialog",
+    "fieldSet": "all-configured-columns",
     "fieldOrder": "configuration",
     "titleTemplate": "Article Number {article_number} - {manufacturer}",
     "presentation": {
       "scroll": "vertical",
       "maxListHeight": "60vh",
+      "backdrop": "translucent-page",
+      "transitionDurationMs": 1000,
       "previousLabel": "Previous",
       "nextLabel": "Next",
       "closeLabel": "Close",
@@ -446,7 +509,7 @@
     "The pageSize value of 25 is a designer-confirmed table-specific choice.",
     "The table header has the data labels in the first row and the Load, Save, Clear, and contextual filters actions in the second row.",
     "The table design reuses Small Tracks brand and surface tokens, removes horizontal row borders, and alternates odd/even row backgrounds with AA text contrast in light and dark themes.",
-    "The details presentation uses a native modal dialog with hidden fields, vertical scrolling, Previous, Next, and Close.",
+    "The details presentation uses a native modal dialog with all configured data and context fields, the shared translucent application backdrop, a one-second opening and closing CSS transition, vertical scrolling, Previous, Next, and Close.",
     "Runtime records start empty and are supplied by the user through one or more selected JSON files.",
     "A successful Load merges selected records into current memory by manufacturer and article_number; the last loaded duplicate wins.",
     "Manufacturer, Scale, article_number, section_type, and length_mm are required. Missing angles default to zero, and material_code may be empty."

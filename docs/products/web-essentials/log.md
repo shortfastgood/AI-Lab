@@ -1,6 +1,11 @@
 # Product Update Log
 
+## 2026-12-12
+* **Standardized application modal dialogs**: Moved the semitransparent backdrop and approximately one-second CSS opening/closing transition to shared Small Tracks component CSS. Filter, details, validation/error, and overwrite dialogs now inherit the same behavior with reduced-motion support.
+* **Expanded Tracks record details**: Changed the modal details list to include every configured data and context field, retained the underlying page through a translucent backdrop, and specified an approximately one-second CSS transition with reduced-motion support.
+
 ## 2026-12-11
+* **Completed Tracks filters**: Added Article Number prefix search; numeric Length MM, Angle, and Secondary Angle filters with 2-second debounce; and a Material Code `All`/`C`/`K`/`M` enumeration. Kept the hidden-filter trigger active through Medium and synchronized the configuration, HTML, runtime, instructions, and review checklist.
 * **Used degree symbols in table labels**: Replaced the user-facing words `Degree` and `Degrees` with the degree sign in Tracks labels, dynamic accessible text, instructions, and shared formatting requirements while preserving `angle_degrees` data identifiers.
 * **Refined Tracks Load rules**: Defined Manufacturer / Article Number as the unique record identity, made Manufacturer, Scale, Article Number, Section Type, and Length mandatory, defaulted omitted angles to zero, allowed empty material codes, and changed additional Loads to atomic additive merges with last-loaded-wins duplicate handling.
 * **Adapted tracks catalogue format**: Updated the Web Essentials table contract, tracks configuration, generated table, and Small Tracks runtime for catalogue envelopes. Load expands data rows with manufacturer/scale; Save writes one `<manufacturer>-<scale>.json` catalogue per group to a chosen directory with overwrite confirmation.

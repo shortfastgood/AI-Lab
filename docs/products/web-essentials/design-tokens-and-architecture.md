@@ -170,6 +170,72 @@ The shared button transition and hover movement establish a common interaction r
 
 The `base` layer sits between `reset` and `layout`. It should contain stable document-level defaults and shared interaction states, but not component appearance, grid structure, or page-specific positioning. Keeping those concerns in later layers limits the scope of global rules and makes component overrides predictable.
 
+## Application Modal Dialogs
+
+Application modals use native `<dialog>` elements with shared component presentation:
+
+* a semitransparent application-surface backdrop keeps the underlying page visually identifiable;
+* no modal uses an opaque black page backdrop;
+* opening and closing transition opacity and position for approximately one second;
+* closing uses the same CSS transition as opening instead of disappearing immediately;
+* the transition includes `display` and `overlay` with `allow-discrete` when supported;
+* `prefers-reduced-motion` reduces the transition to an effectively immediate duration.
+
+The shared CSS pattern belongs in the application component layer, not in one table or page component:
+
+```css
+@layer components {
+  dialog {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.985);
+    transition:
+      opacity 1s ease,
+      transform 1s ease,
+      display 1s allow-discrete,
+      overlay 1s allow-discrete;
+  }
+
+  dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  dialog::backdrop {
+    opacity: 0;
+    background: color-mix(in oklch, var(--color-bg-app) 55%, transparent);
+    backdrop-filter: blur(3px);
+    transition:
+      opacity 1s ease,
+      display 1s allow-discrete,
+      overlay 1s allow-discrete;
+  }
+
+  dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.985);
+    }
+
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog,
+    dialog::backdrop {
+      transition-duration: 0.01ms;
+    }
+  }
+}
+```
+
+Filter dialogs, validation dialogs, confirmation dialogs, and record-details dialogs all inherit this presentation. Page-specific dialog markup remains local, but the backdrop and open/close transition remain shared. JavaScript closes a native dialog normally; CSS must provide the closing state and transition.
+
 ## Standardizing CSS Variables
 
 A maintainable pure-CSS page requires a clear design token architecture. The implementation uses native CSS `@layer` directives and semantic custom properties so that the page does not rely on `!important` or high-specificity selector chains.

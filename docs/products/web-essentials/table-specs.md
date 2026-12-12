@@ -339,15 +339,34 @@ The `data` object `MUST` declare `recordFormat`. A catalogue-envelope format `MU
 * Changing pages `MUST NOT` change record order or responsive profile.
 * Changing pages `SHOULD` preserve or restore focus on the initiating control.
 
+## Modal dialog presentation
+
+* Every application modal `<dialog>` `MUST` use the semitransparent application-surface backdrop standard instead of an opaque black overlay.
+* The standard backdrop `MUST` leave the underlying page visibly identifiable.
+* The modal dialog surface `SHOULD` use the application surface, border, radius, elevation, and text tokens.
+* Opening `MUST` transition opacity and position for approximately one second.
+* Closing `MUST` use the same approximately one-second CSS transition and `MUST NOT` make a closing dialog disappear abruptly.
+* The opening and closing transition `MUST` belong to CSS, including transition of `display` and `overlay` where supported.
+* JavaScript `MUST NOT` implement a separate position or opacity animation loop for modal opening or closing.
+* The standard `MUST` include `prefers-reduced-motion` handling that reduces the transition to an effectively immediate duration.
+* Filter, details, validation/error, overwrite-confirmation, and future application dialogs `MUST` inherit the standard unless a documented, reviewed exception is approved.
+* The backdrop `MUST` remain semitransparent in both light and dark themes.
+
 ## Details and row actions
 
 * A table variant `MAY` declare zero, one, or multiple row actions.
 * Table-wide actions `MUST` appear in the second row of the `Action` column.
 * Row-level actions `MUST` appear in each record's `Action` data cell.
-* A details action `MUST` open a modal native `<dialog>` when hidden-column content is presented.
-* The details dialog `MUST` display the record title and the hidden field values as a vertical label/value list.
+* A details action `MUST` open a modal native `<dialog>` when the active profile hides one or more table columns.
+* The details dialog `MUST` display the record title and every configured data or context field as a vertical label/value list.
+* Details `MUST NOT` omit a configured field because the active profile already shows it in the table.
+* Details `MUST NOT` display the synthetic `Action` column as record data.
+* Details fields `MUST` follow configuration order.
 * The details list `MUST` use `max-block-size` and `overflow-y: auto` when content can exceed the dialog viewport.
 * A visible scrollbar `MUST` indicate when details content extends beyond the available dialog height.
+* A details-dialog backdrop `MUST` be transparent or semitransparent so the underlying page remains visually identifiable; an opaque black backdrop `MUST NOT` be used.
+* Details opening and closing `MUST` use a CSS-only transition of approximately one second.
+* A details-dialog transition `MUST` respect `prefers-reduced-motion`.
 * The details dialog `MUST` provide `Previous`, `Next`, and `Close` controls.
 * `Close` `MUST` be placed at the lower right of the details dialog footer.
 * `Previous` and `Next` `MUST` be placed to the left of `Close`.
@@ -433,6 +452,8 @@ JavaScript `MUST NOT`:
 28. Clear empties memory and the rendered rows.
 29. File, parsing, validation, and grouped-save failures appear in a readable modal dialog and leave prior valid data unchanged.
 30. Every instance declares a page-specific design, and each supported theme has a verified normal-text contrast ratio of at least `4.5:1`.
+31. Every modal dialog uses the shared semitransparent backdrop and a CSS-only approximately one-second opening and closing transition.
+32. Modal opening and closing transitions respect `prefers-reduced-motion`.
 
 ## Open draft decisions
 

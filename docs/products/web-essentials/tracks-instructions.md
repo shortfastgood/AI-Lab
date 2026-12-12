@@ -109,11 +109,14 @@ The JSON configuration is authoritative for:
 * Compact, Medium, and Wide profile boundaries;
 * visible columns in each profile;
 * per-profile column widths and text behavior;
-* the enumerated `section_type` text filter;
+* the Article Number case-insensitive prefix filter;
+* the Section Type and Material Code enumerations;
+* exact numeric filters for Length MM, Angle &deg;, and Secondary Angle &deg;;
 * the hidden-filter dialog with `filters`, `Apply`, and `Cancel`; it lists every configured filter;
 * the client-side alphabetical/numerical sort behavior;
 * `Action` as the final non-sortable column;
-* the modal details dialog with Manufacturer / Article Number identity, vertical scrolling, Previous, Next, and Close;
+* the modal details dialog with all configured data and context fields, Manufacturer / Article Number identity, vertical scrolling, a translucent page backdrop, a one-second CSS transition, Previous, Next, and Close;
+* the application-wide modal standard shared by filter, details, validation/error, and overwrite dialogs;
 * the `small-tracks-zebra` visual design and its light/dark contrast measurements;
 * user-selected multi-file JSON loading;
 * one browser-memory record list;
@@ -132,6 +135,21 @@ The record identity is the tuple Manufacturer / Article Number. Scale is display
 
 Save reverses the view: it groups rows by manufacturer and scale, restores the target metadata, and writes the six normalized component fields into each group's `data` array.
 
+## Track filters
+
+The Tracks table has six configured filters in column order:
+
+| Field | Control | Matching |
+| --- | --- | --- |
+| Article Number | `<input type="search">` | Case-insensitive prefix |
+| Section Type | `<select>` | Exact enumeration with `All` |
+| Length MM | `<input type="number" step="any">` | Exact number after a 2-second pause |
+| Angle &deg; | `<input type="number" step="any">` | Exact number after a 2-second pause |
+| Secondary Angle &deg; | `<input type="number" step="any">` | Exact number after a 2-second pause |
+| Material Code | `<select>` | Exact enumeration: `All`, `C`, `K`, `M` |
+
+The inline filter row uses these native controls when its column is visible. The filters dialog contains all six controls when any filterable column is hidden by the active profile. In Medium, Article Number, Section Type, and the three measurement controls are inline while Material Code remains in the dialog; the `filters` action therefore remains visible until the Wide profile.
+
 ## HTML procedure
 
 1. Add one `tracks-table-region` section after the intro.
@@ -139,7 +157,7 @@ Save reverses the view: it groups rows by manufacturer and scale, restores the t
 3. Generate the first `<thead>` row with the six data fields, then `Scale`, `Manufacturer`, and `Action`.
 4. Render each data-column label as a native sort button.
 5. Use static text, not a button, for the final `Action` heading.
-6. Generate the second `<thead>` row with a Section Type `<select>` filter below its data column.
+6. Generate the second `<thead>` row with the six configured filters: an Article Number search, Section Type and Material Code selects, and number inputs for Length MM, Angle &deg;, and Secondary Angle &deg;.
 7. Put the `Load`, `Save`, and `Clear` table-wide buttons in the second row of the `Action` column.
 8. In Compact or another profile that hides filterable columns, replace hidden controls with one `filters` button in the second row of `Action`.
 9. Open a modal `<dialog>` from the `filters` button.
@@ -151,7 +169,7 @@ Save reverses the view: it groups rows by manufacturer and scale, restores the t
 15. When records exist, add a data row for each record in the current page.
 16. Add previous, page-status, and next controls for paging.
 17. Add one keyboard-accessible details action in each row's `Action` cell when the active profile hides fields.
-18. Open hidden fields in a modal details dialog with a vertical, scrollable label/value list.
+18. Open a modal details dialog with every configured data and context field in configuration order as a vertical, scrollable label/value list. Do not omit fields already visible in the active profile.
 19. Put Previous and Next on the left and Close on the lower right of the dialog footer.
 20. Disable Previous for the first record and Next for the last record.
 21. Update the dialog title and field list when previous or next loads another record.
@@ -173,6 +191,8 @@ Save reverses the view: it groups rows by manufacturer and scale, restores the t
 13. Leave row-level `Action` cells empty in Wide; the second header row keeps the table-wide actions visible.
 14. Test the hidden-filter dialog in Compact and Medium and restore hidden filters to the header when the column becomes visible.
 15. Test details-dialog scrolling and the Previous/Next boundary states.
+16. Keep the underlying page visible through a translucent backdrop; never use an opaque black backdrop.
+17. Transition every application modal dialog and backdrop for approximately one second in both opening and closing, with CSS only and a reduced-motion override.
 
 Do not add JavaScript width measurement or runtime Container Query generation.
 
@@ -203,7 +223,10 @@ The script must:
 * validate every runtime component against the configured required fields, defaults, and allowed values;
 * preserve row identity from manufacturer and `article_number`;
 * render rows, details, filters, and pages;
-* apply exact case-insensitive matching for the Section Type enumeration;
+* apply case-insensitive prefix matching for Article Number;
+* apply exact case-insensitive matching for Section Type and Material Code;
+* debounce each numeric filter for at least 2 seconds and compare its finite value numerically;
+* keep the previous valid filtered result when a numeric control is invalid;
 * sort text fields alphabetically and numeric fields numerically;
 * reverse the active sort field when its heading button is repeated;
 * apply filters and sorting before paging;
@@ -261,15 +284,21 @@ Requirements:
 - Apply commits every dialog value, visible or hidden; Cancel restores every active filter value.
 - When no records match, render one third-line tbody row with empty cells.
 - Implement Compact, Medium, and Wide as static Container Queries.
-- Add only the configured Section Type enumeration filter.
-- Sort all Section Type dropdown options alphabetically.
-- Keep Section Type as an enumerated select filter; do not turn it into free text.
-- If a future tracks field uses a free text filter, match case-insensitive prefixes after every accepted character.
+- Add an Article Number search filter using case-insensitive prefix matching after every accepted character.
+- Add exact numeric filters for Length MM, Angle °, and Secondary Angle ° with `step="any"`.
+- Add Section Type and Material Code enumeration filters.
+- Sort enumeration dropdown options alphabetically.
+- Give Material Code the options All, C, K, and M.
+- Keep Section Type and Material Code as enumerated select filters.
 - Do not search from a numeric filter until it has been unchanged for at least two seconds.
 - Do not launch text or numeric searches concurrently; guard text updates and debounce numeric updates.
 - Keep the last valid numeric result visible for an illegal value and mark the control invalid with a red border.
 - Use a native modal `<dialog>` for row details.
-- Show hidden fields in a vertical, scrollable label/value list.
+- Show all configured data and context fields in a vertical, scrollable label/value list.
+- Do not omit fields because the current profile displays them in the table.
+- Keep the page visible through a transparent or semitransparent backdrop, never an opaque black backdrop.
+- Apply the shared CSS modal transition to every dialog: filter, details, error, and overwrite.
+- Transition both opening and closing for about one second and respect `prefers-reduced-motion`.
 - Put Previous and Next on the left and Close at the lower right.
 - Disable Previous at the first record and Next at the last record.
 - Use client-side paging with the confirmed `pageSize` value.
@@ -320,6 +349,13 @@ Test:
 * acceptance of the same article number from different manufacturers;
 * rejection when Manufacturer, Scale, Article Number, Section Type, or Length MM is missing;
 * defaults of `0` for omitted angles and `""` for omitted or empty material code;
+* Article Number case-insensitive prefix filtering;
+* exact Length MM, Angle &deg;, and Secondary Angle &deg; filtering after at least 2 seconds;
+* retention of the previous valid result for illegal numeric filter values;
+* Section Type and Material Code select options and exact matching;
+* `All`, `C`, `K`, `M` Material Code option order;
+* the filters dialog in Compact and Medium, with all six configured filters;
+* no filters trigger in Wide when every filterable column is visible;
 * grouped catalogue output with one file per manufacturer and scale;
 * overwrite confirmation for existing generated filenames;
 * no writes when overwrite permission is cancelled;
@@ -327,7 +363,10 @@ Test:
 * configuration load in HTTP(S) and the exact generated snapshot under `file:`;
 * invalid records with a missing configured field or wrong type;
 * readable error dialog for file, parse, validation, configuration, and Save failures;
-* keyboard opening and closing of the hidden-column details dialog;
+* keyboard opening and closing of the record details dialog;
+* all eight configured fields in the details dialog at Compact and Medium, including fields already visible in the table;
+* a transparent or semitransparent details backdrop that leaves the page visibly identifiable;
+* an approximately one-second CSS opening and closing transition, with a reduced-motion override;
 * scrollbar visibility and scroll access when details content exceeds the viewport;
 * Previous and Next boundary disabling at the first and last record;
 * focus restoration, zoom, and increased text size;
