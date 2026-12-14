@@ -1,5 +1,8 @@
 # Product Update Log
 
+## 2026-12-14
+* **Added responsive dimensions and typography**: Created the application-wide Compact, Medium, and Wide viewport-scale concept, separated it from table Container Query profiles, and applied shared `clamp()` typography and spacing tokens to Small Tracks and the Tracks table.
+
 ## 2026-12-12
 * **Standardized application modal dialogs**: Moved the semitransparent backdrop and approximately one-second CSS opening/closing transition to shared Small Tracks component CSS. Filter, details, validation/error, and overwrite dialogs now inherit the same behavior with reduced-motion support.
 * **Expanded Tracks record details**: Changed the modal details list to include every configured data and context field, retained the underlying page through a translucent backdrop, and specified an approximately one-second CSS transition with reduced-motion support.

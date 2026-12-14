@@ -37,6 +37,7 @@ The architecture and these specifications describe common rules and supported va
 * The final profile `MUST` have no upper bound.
 * Profile thresholds `SHOULD` use `rem`.
 * Profile widths `MUST` refer to the table container's inline size, not to a physical device category or global viewport.
+* Application viewport profiles `MUST` follow [Responsive Dimensions and Typography](responsive-dimensions-and-typography.md) and `MUST NOT` be used as a substitute for table-container profiles.
 * Multiple table instances `MUST` use unique root, table, and container names.
 
 ## Configuration contract

@@ -40,6 +40,12 @@ The page is initialized at runtime only for behavior that CSS and native HTML ca
 
 The script does not duplicate the layout decision in JavaScript. CSS remains responsible for grid dimensions, visibility, transitions, and responsive behavior. JavaScript only preserves the HTML state that those CSS selectors consume.
 
+## Responsive Dimensions and Typography
+
+Typography, spacing, and application-shell dimensions follow [Responsive Dimensions and Typography](responsive-dimensions-and-typography.md). The baseline application profiles are Compact below `40rem`, Medium from `40rem` below `72rem`, and Wide from `72rem`.
+
+Semantic type and spacing tokens `SHOULD` use `clamp()` so the presentation adapts continuously inside the static viewport-profile structure. JavaScript `MUST NOT` measure or choose viewport profiles. Table column profiles remain container-based and are not replaced by application viewport media queries.
+
 ## Modern CSS Color Declarations
 
 The implementation should prefer modern CSS color functions over hexadecimal or legacy RGB strings when the selected color space is intentional. The main choices are `color()`, `lch()`, `lab()`, `oklch()`, and `oklab()`.
@@ -270,25 +276,36 @@ A maintainable pure-CSS page requires a clear design token architecture. The imp
     /* Typography & Spacing Scale */
     --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+    --text-2xs: clamp(0.625rem, 0.59rem + 0.2vw, 0.6875rem);
+    --text-xs: clamp(0.6875rem, 0.64rem + 0.28vw, 0.75rem);
+    --text-sm: clamp(0.75rem, 0.70rem + 0.35vw, 0.8125rem);
+    --text-base: clamp(0.875rem, 0.83rem + 0.35vw, 1rem);
+    --text-md: clamp(0.875rem, 0.84rem + 0.4vw, 1rem);
+    --text-lg: clamp(1rem, 0.96rem + 0.55vw, 1.125rem);
+    --text-xl: clamp(1.125rem, 1.08rem + 0.7vw, 1.35rem);
+    --text-2xl: clamp(1.35rem, 1.2rem + 1.1vw, 1.8rem);
+    --text-3xl: clamp(1.7rem, 1.45rem + 1.8vw, 2.65rem);
+    --line-height-tight: 1.1;
+    --line-height-base: 1.5;
 
-    --space-xs: 0.25rem;  /* 4px */
-    --space-sm: 0.5rem;   /* 8px */
-    --space-md: 1rem;     /* 16px */
-    --space-lg: 1.5rem;   /* 24px */
-    --space-xl: 2rem;     /* 32px */
-    --space-2xl: 3rem;    /* 48px */
+    --space-xs: clamp(0.25rem, 0.22rem + 0.15vw, 0.35rem);
+    --space-sm: clamp(0.5rem, 0.45rem + 0.25vw, 0.75rem);
+    --space-md: clamp(0.75rem, 0.65rem + 0.5vw, 1rem);
+    --space-lg: clamp(1rem, 0.85rem + 0.75vw, 1.5rem);
+    --space-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+    --space-2xl: clamp(2rem, 1.5rem + 2vw, 3rem);
 
     /* Elevation & Radius */
 
-    --radius-sm: 0.5rem;
-    --radius-md: 0.875rem;
-    --radius-lg: 1.25rem;
+    --radius-sm: clamp(0.35rem, 0.32rem + 0.15vw, 0.5rem);
+    --radius-md: clamp(0.625rem, 0.58rem + 0.35vw, 0.875rem);
+    --radius-lg: clamp(0.875rem, 0.78rem + 0.55vw, 1.25rem);
 
     --shadow-sm: 0 1px 2px oklch(25.72% 0.0132 140.45 / 0.08);
     --shadow-md: 0 14px 35px oklch(25.72% 0.0132 140.45 / 0.12);
-    --sidebar-width: 17rem;
-    --sidebar-collapsed-width: 5rem;
-    --header-height: 5rem;
+    --sidebar-width: clamp(12rem, 11rem + 1vw, 17rem);
+    --sidebar-collapsed-width: clamp(4.25rem, 4rem + 0.75vw, 5rem);
+    --header-height: clamp(4.25rem, 4rem + 0.5vw, 5rem);
     --transition-speed: 180ms;
   }
 }
@@ -444,7 +461,7 @@ The intro belongs to the `layout` layer because `.intro-row` controls alignment,
     gap: var(--space-lg);
   }
 
-  @media (max-width: 47rem) {
+  @media (max-width: 39.999rem) {
     .intro-row {
       align-items: stretch;
       flex-direction: column;

@@ -53,6 +53,8 @@ A table variant can define a different profile count or different boundaries whe
 
 The page shell owns the available space. The table host must occupy that space and expose it as a named inline-size query container. Multiple tables can coexist when each host and container name is unique.
 
+Table Container Query profiles are distinct from the application-wide viewport profiles documented in [Responsive Dimensions and Typography](responsive-dimensions-and-typography.md). Application profiles control the shell and shared presentation; table profiles control only the visible columns and component treatment inside a named table container.
+
 ## Shared contract
 
 The shared table foundation provides:
