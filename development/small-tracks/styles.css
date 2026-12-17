@@ -87,6 +87,8 @@
     --sidebar-collapsed-width: clamp(4.25rem, 4rem + 0.75vw, 5rem);
     --header-height: clamp(4.25rem, 4rem + 0.5vw, 5rem);
     --transition-speed: 180ms;
+
+    accent-color: var(--color-accent);
   }
 }
 
