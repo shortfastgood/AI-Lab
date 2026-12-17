@@ -102,6 +102,12 @@
     line-height: var(--line-height-base);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   button,
   a {
     -webkit-tap-highlight-color: transparent;
