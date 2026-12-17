@@ -170,6 +170,18 @@ The `body` rule connects the page to the token system:
 * `font-family` makes the tokenized font stack the inheritance source for text and form controls.
 * `line-height` provides a readable global text rhythm without defining component-specific typography.
 
+The `tokens` layer sets `accent-color` once on `:root`. Native form controls use that inherited document accent, while the same token remains available to custom application elements such as SVG accents:
+
+```css
+@layer tokens {
+  :root {
+    accent-color: var(--color-accent);
+  }
+}
+```
+
+Do not restyle native checkbox, radio, range, progress, or meter internals merely to imitate an accent color. A component may override the property for a semantic reason, but it `MUST` remain documented and `MUST` preserve the browser's accessible native interaction behavior.
+
 The button and link rule removes the temporary tap highlight on WebKit-based mobile browsers. This is safe only because the layer also provides `:focus-visible`, which preserves a clear keyboard focus indicator. Focus must not be removed globally without a visible replacement.
 
 The shared button transition and hover movement establish a common interaction response across unstyled and component buttons. More specific components can still override this behavior in later layers. Motion-sensitive requirements should be handled explicitly if this interaction pattern is reused in production, for example by respecting `prefers-reduced-motion`.
@@ -307,6 +319,8 @@ A maintainable pure-CSS page requires a clear design token architecture. The imp
     --sidebar-collapsed-width: clamp(4.25rem, 4rem + 0.75vw, 5rem);
     --header-height: clamp(4.25rem, 4rem + 0.5vw, 5rem);
     --transition-speed: 180ms;
+
+    accent-color: var(--color-accent);
   }
 }
 ```

@@ -1,5 +1,8 @@
 # Product Update Log
 
+## 2026-12-17
+* **Adopted accent-color for native controls**: Set `accent-color` once on `:root` with `--color-accent` while retaining the same token for custom application elements such as SVG accents. Native controls inherit the document accent without a conditional selector or browser-managed internal restyling.
+
 ## 2026-12-14
 * **Added responsive dimensions and typography**: Created the application-wide Compact, Medium, and Wide viewport-scale concept, separated it from table Container Query profiles, and applied shared `clamp()` typography and spacing tokens to Small Tracks and the Tracks table.
 
