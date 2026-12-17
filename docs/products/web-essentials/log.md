@@ -1,6 +1,7 @@
 # Product Update Log
 
 ## 2026-12-17
+* **Balanced heading text wrapping**: Set `text-wrap: balance` as the shared `base`-layer default for `h1`, `h2`, and `h3` in Small Tracks and documented it as a document-level heading rule that leaves other text wrapping unchanged.
 * **Adopted accent-color for native controls**: Set `accent-color` once on `:root` with `--color-accent` while retaining the same token for custom application elements such as SVG accents. Native controls inherit the document accent without a conditional selector or browser-managed internal restyling.
 
 ## 2026-12-14

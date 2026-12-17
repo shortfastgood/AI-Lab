@@ -143,6 +143,12 @@ The `base` layer establishes application-wide document defaults after the reset 
     line-height: 1.5;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   button,
   a {
     -webkit-tap-highlight-color: transparent;
@@ -169,6 +175,8 @@ The `body` rule connects the page to the token system:
 * `background` and `color` establish the default application color contrast.
 * `font-family` makes the tokenized font stack the inheritance source for text and form controls.
 * `line-height` provides a readable global text rhythm without defining component-specific typography.
+
+The `h1`, `h2`, and `h3` rule sets `text-wrap: balance` as the document default for top-level headings. It balances their line lengths without changing paragraph, table-cell, or long-form text wrapping. A component `MAY` override the property when its measured line length needs a different treatment.
 
 The `tokens` layer sets `accent-color` once on `:root`. Native form controls use that inherited document accent, while the same token remains available to custom application elements such as SVG accents:
 
