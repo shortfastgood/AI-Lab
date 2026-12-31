@@ -1,2 +1,7 @@
+accelerate
+diffusers
 openpyxl
 pandas
+Pillow
+torch
+transformers
